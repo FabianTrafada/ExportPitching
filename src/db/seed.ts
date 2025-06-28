@@ -173,11 +173,9 @@ import { practiceTemplates } from "@/db/schema";
   ];
 
   async function main() {
-    console.log("🌱 Seeding roleplay topics...")
     for (const topic of templates) {
       await db.insert(practiceTemplates).values(topic)
     }
-    console.log("✅ Done seeding!")
   }
   
   main().catch((err) => {

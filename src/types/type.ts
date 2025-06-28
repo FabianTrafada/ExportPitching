@@ -275,3 +275,22 @@ export interface UserSettingsFormProps {
     username?: string;
   };
 }
+
+export interface BuyPointsRequest {
+  order_id: string;
+  item_details: {
+    name: string;
+    category: string;
+    point_price: number; 
+    quantity: number;
+  }[];
+}
+
+export interface ThirdPartyApiResponse {
+  status: number;
+  message: string;
+  data: {
+    snap_url: string;
+    token: string;
+  };
+}

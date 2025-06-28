@@ -53,12 +53,10 @@ export default function Agent({
     };
 
     const onSpeechStart = () => {
-      console.log("Speech started");
       setIsSpeaking(true);
     };
 
     const onSpeechEnd = () => {
-      console.log("Speech ended");
       setIsSpeaking(false);
     };
 
@@ -92,16 +90,8 @@ export default function Agent({
 
     const handleGenerateFeedback = async (messages: SavedMessage[]) => {
       try {
-        console.log("[Production] Starting feedback generation", {
-          pitchingId,
-          userId,
-          messageCount: messages.length,
-          hasFeedbackId: !!feedbackId
-        });
-
         // Validasi data sebelum mengirim ke server
         if (!pitchingId || !userId) {
-          console.error("[Production] Missing required data", { pitchingId, userId });
           throw new Error("Data yang diperlukan tidak lengkap");
         }
 
@@ -117,32 +107,19 @@ export default function Agent({
           ...(feedbackId && feedbackId !== "$undefined" ? { feedbackId } : {})
         };
 
-        console.log("[Production] Sending feedback request with params:", {
-          ...params,
-          transcript: `[${params.transcript.length} messages]` // Hanya log jumlah pesan untuk keamanan
-        });
-
         const { success, feedbackId: id, message } = await createFeedback(params);
 
         if (!success) {
-          console.error("[Production] Feedback generation failed", { message });
           throw new Error(message || "Gagal menghasilkan feedback");
         }
 
         if (!id) {
-          console.error("[Production] No feedback ID returned");
           throw new Error("ID feedback tidak ditemukan");
         }
 
-        console.log("[Production] Feedback generated successfully", { feedbackId: id });
         router.push(`/practice/${pitchingId}/feedback`);
 
       } catch (error) {
-        console.error("[Production] Error in handleGenerateFeedback:", {
-          error: error instanceof Error ? error.message : "Unknown error",
-          stack: error instanceof Error ? error.stack : undefined
-        });
-
         // Tampilkan pesan error yang user-friendly
         alert("Maaf, terjadi kesalahan saat menghasilkan feedback. Silakan coba lagi nanti.");
         router.push("/dashboard");

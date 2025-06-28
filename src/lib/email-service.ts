@@ -1,5 +1,6 @@
 'use server';
 
+import React from 'react';
 // import { Resend } from 'resend';
 import { FeedbackReadyEmailTemplate } from './email-templates/feedback-ready';
 import { PracticeReminderEmailTemplate } from './email-templates/practice-reminder';
@@ -14,10 +15,10 @@ import {
 // const resend = new Resend(process.env.RESEND_API_KEY);
 
 // Generic send email function
-async function sendEmail({
-  to,
-  subject,
-  react,
+export async function sendEmail({
+  to: _to,
+  subject: _subject,
+  react: _react,
 }: {
   to: string;
   subject: string;
@@ -25,11 +26,6 @@ async function sendEmail({
 }) {
   try {
     // Email functionality temporarily disabled
-    console.log('Email sending is currently disabled');
-    console.log('Would send email to:', to);
-    console.log('Subject:', subject);
-    console.log('Content (React):', react);
-    
     // Always return success without sending actual email
     return { success: true, messageId: 'email-disabled' };
     

@@ -27,6 +27,7 @@
     "@vapi-ai/web": "^2.2.7",
     "@vercel/speed-insights": "^1.2.0",
     "ai": "4.2.2",
+    "axios": "^1.10.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "data-fns": "^1.1.0",

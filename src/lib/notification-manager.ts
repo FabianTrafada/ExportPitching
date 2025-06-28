@@ -38,7 +38,6 @@ async function getUserPreferences(userId: string): Promise<NotificationPreferenc
     });
     
     if (!preferences) {
-      console.log(`No stored preferences for user ${userId}, using defaults`);
       // If no preferences are stored, return default values
       return {
         emailNotifications: true,

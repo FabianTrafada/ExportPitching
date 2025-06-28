@@ -270,9 +270,6 @@ export async function updateNotificationPreferences(preferences: {
       });
     }
     
-    // Log the preferences
-    console.log(`Updated notification preferences for user ${user.id}:`, preferences);
-    
     // Revalidate paths
     revalidatePath("/dashboard/settings");
     
@@ -335,11 +332,8 @@ export async function deleteUserAccount() {
     const clerkUser = await currentUser();
     
     if (!clerkUser) {
-      console.log("No Clerk user found");
       return { success: false, error: "Not authenticated" };
     }
-    
-    console.log("Clerk user found:", clerkUser.id);
     
     // First ensure the user exists in our database
     const createResult = await createUserIfNotExists();
@@ -353,16 +347,8 @@ export async function deleteUserAccount() {
     });
     
     if (!user) {
-      console.log("User still not found in database with clerkUserId:", clerkUser.id);
-      
-      // Try to debug by listing some users
-      const allUsers = await db.select().from(users).limit(5);
-      console.log("Sample of users in database:", allUsers);
-      
       return { success: false, error: "User not found in database" };
     }
-    
-    console.log("User found in database:", user.id);
     
     // Delete all user-related data 
     // 1. Delete pitch feedback
@@ -443,8 +429,6 @@ export async function createUserIfNotExists() {
     }
     
     // Create new user
-    console.log('Creating new user in database for Clerk user:', clerkUser.id);
-    
     const email = clerkUser.emailAddresses[0]?.emailAddress;
     const name = clerkUser.firstName && clerkUser.lastName 
       ? `${clerkUser.firstName} ${clerkUser.lastName}`
@@ -463,8 +447,6 @@ export async function createUserIfNotExists() {
     if (!result || result.length === 0) {
       return { success: false, error: "Failed to create user" };
     }
-    
-    console.log('User created successfully:', result[0]);
     
     return { success: true, user: result[0] };
   } catch (error) {

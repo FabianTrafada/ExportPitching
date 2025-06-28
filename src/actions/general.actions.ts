@@ -130,19 +130,12 @@ export async function createFeedback(params: CreateFeedbackParams) {
   const { pitchingId, userId, transcript, feedbackId } = params;
 
   try {
-    console.log("Starting feedback generation with params:", { pitchingId, userId, feedbackId });
-    console.log("Transcript length:", transcript.length);
-
     const formattedTranscript = transcript
       .map(
         (sentence: { role: string; content: string }) =>
           `- ${sentence.role}: ${sentence.content}\n`
       )
       .join("");
-
-    console.log("Formatted transcript:", formattedTranscript);
-
-    console.log("Calling Google Gemini AI...");
     const { object } = await generateObject({
       model: google("gemini-2.0-flash", {
         structuredOutputs: true,
@@ -164,8 +157,6 @@ export async function createFeedback(params: CreateFeedbackParams) {
         "You are a pitching analysis AI. Your task is to evaluate the seller based on structured categories. Be thorough and detailed in your analysis. Don't be lenient with the seller. If there are mistakes or areas for improvement, point them out.",
     });
 
-    console.log("AI response received:", object);
-
     const feedbackData = {
       pitchingId: pitchingId,
       userId: userId,
@@ -179,12 +170,9 @@ export async function createFeedback(params: CreateFeedbackParams) {
       updatedAt: new Date(),
     };
 
-    console.log("Prepared feedback data:", feedbackData);
-
     let result;
 
     if (feedbackId) {
-      console.log("Updating existing feedback with ID:", feedbackId);
       result = await db
         .update(pitchFeedback)
         .set({
@@ -194,7 +182,6 @@ export async function createFeedback(params: CreateFeedbackParams) {
         .where(eq(pitchFeedback.id, parseInt(feedbackId)))
         .returning();
     } else {
-      console.log("Creating new feedback");
       result = await db.insert(pitchFeedback).values({
         ...feedbackData,
         totalScore: feedbackData.totalScore.toString()
@@ -207,8 +194,6 @@ export async function createFeedback(params: CreateFeedbackParams) {
           completedAt: new Date()
         })
         .where(eq(pitchingSessions.id, pitchingId));
-      
-      console.log("Updated pitching session status to completed");
       
       // Send feedback ready notification
       try {
@@ -238,8 +223,6 @@ export async function createFeedback(params: CreateFeedbackParams) {
         console.error("Failed to send feedback notification:", notificationError);
       }
     }
-
-    console.log("Database operation result:", result);
 
     return {
       success: true,

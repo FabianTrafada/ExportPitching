@@ -5,7 +5,6 @@ import { db } from '@/db/neon'
 import { users } from '@/db/schema'
 
 export async function POST(req: Request) {
-  console.log('Webhook endpoint received a request')
   const SIGNING_SECRET = process.env.SIGNING_SECRET
 
   if (!SIGNING_SECRET) {
@@ -43,7 +42,6 @@ export async function POST(req: Request) {
       'svix-timestamp': svix_timestamp,
       'svix-signature': svix_signature,
     }) as WebhookEvent
-    console.log('Webhook verified successfully, event type:', evt.type)
   } catch (err) {
     console.error('Error: Could not verify webhook:', err)
     return new Response('Error: Verification error', {
@@ -52,7 +50,6 @@ export async function POST(req: Request) {
   }
 
   if(evt.type === 'user.created') {
-    console.log('Processing user.created event', evt.data)
     const { id, email_addresses, username, image_url } = evt.data
 
     if(!email_addresses || email_addresses.length === 0) {
@@ -81,7 +78,6 @@ export async function POST(req: Request) {
         role: 'user'
       }).returning();
       
-      console.log('User created successfully in database:', newUser)
       return new Response(JSON.stringify(newUser), {
         status: 201,
       })
