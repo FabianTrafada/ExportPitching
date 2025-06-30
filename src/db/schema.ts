@@ -62,6 +62,17 @@ export const pitchFeedback = pgTable("pitch_feedback", {
     createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const order = pgTable("order", {
+    id: serial("id").primaryKey(),
+    userId: varchar("user_id").references(() => users.clerkUserId).notNull(),
+    type: varchar("type", { length: 50 }).notNull(), // e.g., "credit_purchase", "subscription"
+    amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+    status: varchar("status", { length: 50 }).notNull().default("pending"), // pending, completed, failed
+    transactionId: varchar("transaction_id", { length: 255 }).notNull().unique(),
+    createdAt: timestamp("created_at").defaultNow(),
+    updatedAt: timestamp("updated_at").defaultNow(),
+})
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
     pitchingSessions: many(pitchingSessions),

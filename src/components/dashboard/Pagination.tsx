@@ -5,10 +5,27 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PaginationProps } from "@/types/type";
+import { useState, useEffect } from "react";
 
 export default function Pagination({ currentPage, totalPages }: PaginationProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [isMobile, setIsMobile] = useState(false);
+  
+  useEffect(() => {
+    const checkIsMobile = () => {
+      setIsMobile(window.innerWidth < 640);
+    };
+    
+    // Check on mount
+    checkIsMobile();
+    
+    // Add event listener for window resize
+    window.addEventListener('resize', checkIsMobile);
+    
+    // Cleanup
+    return () => window.removeEventListener('resize', checkIsMobile);
+  }, []);
   
   const createPageURL = (pageNumber: number) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -17,7 +34,7 @@ export default function Pagination({ currentPage, totalPages }: PaginationProps)
   };
   
   const getPageNumbers = () => {
-    const maxPagesToShow = window.innerWidth < 640 ? 3 : 5; // Show fewer page numbers on small screens
+    const maxPagesToShow = isMobile ? 3 : 5; // Show fewer page numbers on small screens
     const pages = [];
     
     if (totalPages <= maxPagesToShow) {
@@ -31,7 +48,7 @@ export default function Pagination({ currentPage, totalPages }: PaginationProps)
       let end = Math.min(totalPages - 1, currentPage + 1);
       
       // Adjust for mobile
-      if (window.innerWidth < 640) {
+      if (isMobile) {
         if (currentPage <= 2) {
           end = Math.min(totalPages - 1, 2);
         } else if (currentPage >= totalPages - 1) {
