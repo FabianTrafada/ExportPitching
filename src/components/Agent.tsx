@@ -119,7 +119,7 @@ export default function Agent({
 
         router.push(`/practice/${pitchingId}/feedback`);
 
-      } catch (error) {
+      } catch {
         // Tampilkan pesan error yang user-friendly
         alert("Maaf, terjadi kesalahan saat menghasilkan feedback. Silakan coba lagi nanti.");
         router.push("/dashboard");
