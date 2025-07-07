@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev --port 3021",
     "build": "next build",
-    "start": "next start",
+    "start": "next start --port 3021",
     "lint": "next lint",
     "seed": "bun src/db/seed.ts"
   },
