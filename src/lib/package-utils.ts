@@ -7,6 +7,12 @@ export interface PackageDetails {
 }
 
 const pointPackages: Record<string, PackageDetails> = {
+  "500": {
+    name: "Test Package",
+    points: 1,
+    price: 500,
+    originalPrice: 500,
+  },
   "25000": {
     name: "Basic Package",
     points: 50,
@@ -33,12 +39,19 @@ const pointPackages: Record<string, PackageDetails> = {
   }
 };
 
-export function getPackageDetailsByAmount(amount: string): PackageDetails | null {
+export function getPackageDetailsByAmount(amount: string | number): PackageDetails | null {
   // Convert amount from decimal to integer for matching
-  const amountInt = Math.floor(parseFloat(amount));
+  const amountFloat = typeof amount === 'string' ? parseFloat(amount) : amount;
+  const amountInt = Math.floor(amountFloat);
   const amountStr = amountInt.toString();
   
-  return pointPackages[amountStr] || null;
+  console.log('Package lookup:', { originalAmount: amount, amountFloat, amountInt, amountStr });
+  console.log('Available packages:', Object.keys(pointPackages));
+  
+  const result = pointPackages[amountStr] || null;
+  console.log('Package found:', result);
+  
+  return result;
 }
 
 export function getPackageDetailsByPoints(points: number): PackageDetails | null {

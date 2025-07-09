@@ -22,7 +22,6 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { getOrderByTransactionId } from "@/actions/order.actions";
-import { getPackageDetailsByAmount } from "@/lib/package-utils";
 
 interface OrderDetails {
   orderId: string;
@@ -61,20 +60,22 @@ const SuccessOrderContent = () => {
         return;
       }
 
-      // Get package details based on amount
-      const packageDetails = getPackageDetailsByAmount(orderData.amount);
+      // Use order data directly - amount is the points/credits, not price
+      const pointsAmount = parseFloat(orderData.amount.toString());
       
-      if (!packageDetails) {
-        setError('Package details not found');
-        setIsLoading(false);
-        return;
-      }
+      // Determine package name based on points
+      let packageName = "Credits Package";
+      if (pointsAmount >= 500) packageName = "Mega Package";
+      else if (pointsAmount >= 300) packageName = "Professional Package";
+      else if (pointsAmount >= 150) packageName = "Premium Package";
+      else if (pointsAmount >= 50) packageName = "Basic Package";
+      else packageName = "Custom Package";
 
       const newOrderDetails = {
         orderId: orderData.transactionId,
-        packageName: packageDetails.name,
-        points: packageDetails.points,
-        amount: packageDetails.price,
+        packageName: packageName,
+        points: pointsAmount,
+        amount: 0, // We don't store price in the order, only points
         timestamp: orderData.createdAt?.toISOString() || new Date().toISOString(),
         status: orderData.status,
         isValid: orderData.status === 'completed'
@@ -125,14 +126,6 @@ const SuccessOrderContent = () => {
     const interval = setInterval(checkOrderStatus, 10000); // Check every 10 seconds
     return () => clearInterval(interval);
   }, [orderDetails?.orderId, orderDetails?.status, fetchOrderDetails]);
-
-  const formatPrice = (price: number): string => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      minimumFractionDigits: 0,
-    }).format(price);
-  };
 
   const formatDate = (dateString: string): string => {
     return new Date(dateString).toLocaleDateString('id-ID', {
@@ -359,10 +352,6 @@ const SuccessOrderContent = () => {
                       <Coins className="h-5 w-5 text-yellow-600" />
                       <p className="text-lg font-semibold text-gray-900">{orderDetails.points} Credits</p>
                     </div>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-500">Amount {isSuccess ? 'Paid' : 'Due'}</label>
-                    <p className="text-lg font-semibold text-gray-900">{formatPrice(orderDetails.amount)}</p>
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-500">Date & Time</label>
