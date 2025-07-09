@@ -182,7 +182,7 @@ export default function TopUpPage() {
       if (result.success) {
         toast.success('Redirecting to payment...');
         // Redirect to payment page
-        window.open(result.snap_url, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
+        window.location.href = result.snap_url;
       } else {
         toast.error(result.message || 'Failed to process payment');
       }

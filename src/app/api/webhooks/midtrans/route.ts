@@ -56,9 +56,6 @@ export async function POST(req: NextRequest) {
       .update(order_id + status_code + gross_amount + serverKey)
       .digest('hex');
 
-    console.log('Generated signature:', mySignature);
-    console.log('Received signature:', signature_key);
-
     if (mySignature !== signature_key) {
       console.error("Invalid signature. Webhook rejected.");
       return NextResponse.json(
@@ -66,8 +63,6 @@ export async function POST(req: NextRequest) {
         { status: 403 }
       );
     }
-
-    console.log('Webhook received:', body);
 
     // Find the order in database
     const existingOrder = await db
@@ -170,9 +165,6 @@ export async function POST(req: NextRequest) {
         // The order status is already updated successfully
       }
     }
-
-    // Log successful webhook processing
-    console.log(`Webhook processed successfully for order: ${order_id}`);
 
     return NextResponse.json(
       { 
