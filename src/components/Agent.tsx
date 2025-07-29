@@ -193,10 +193,14 @@ export default function Agent({
         <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-200 max-md:hidden">
           <div className="px-6 py-8 flex flex-col items-center">
             <div className="relative">
-              <div className="rounded-full p-1 bg-yellow-400">
-                <div className="h-8 w-8 rounded-full bg-yellow-400 flex items-center justify-center text-white font-medium">
-                    {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+              <div className="bg-yellow-400 rounded-full p-8 shadow-lg">
+                <div className="relative size-24">
+                  <div className="absolute size-full rounded-full bg-white flex items-center justify-center">
+                    <span className="text-4xl font-bold text-yellow-400">
+                      {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+                    </span>
                   </div>
+                </div>
               </div>
             </div>
             <h3 className="text-2xl font-bold text-gray-800 mt-4">{username || "User"}</h3>
