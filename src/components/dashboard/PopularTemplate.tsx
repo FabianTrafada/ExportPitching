@@ -46,7 +46,7 @@ export default function PopularTemplate() {
   const { data: templates, isLoading, error } = useQuery({
     queryKey: ['popularTemplate'],
     queryFn: getPopularTemplate,
-    refetchInterval: 5000, // Refetch setiap 5 detik
+    refetchInterval: 60000, // Refetch setiap 1 menit
     retry: 3, // Mencoba ulang 3 kali jika gagal
   });
 
