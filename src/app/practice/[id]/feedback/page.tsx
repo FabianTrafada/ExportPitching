@@ -8,9 +8,17 @@ import { Suspense } from 'react';
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from 'next/link';
 import { RouteParams } from '@/types/type';
+import { cookies } from 'next/headers';
 
 export default async function FeedbackPage({ params }:  RouteParams) {
-  const user = await getCurrentUser();
+  const cookieStore = await cookies();
+  const jwt = cookieStore.get('jwt')?.value;
+  
+  if (!jwt) {
+    return notFound();
+  }
+  
+  const user = await getCurrentUser(jwt);
   const {id} = await params;
   if (!user) return notFound();
 

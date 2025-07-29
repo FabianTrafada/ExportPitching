@@ -36,9 +36,12 @@ interface TemplateType {
 }
 
 export default function EditTemplateForm({ initialTemplate }: { initialTemplate: TemplateType | null }) {
+  
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  const token = localStorage.getItem('jwt') || '';
 
   // Format questions array back to string for form
   const formatQuestions = (data: TemplateType | null) => {
@@ -169,7 +172,7 @@ export default function EditTemplateForm({ initialTemplate }: { initialTemplate:
         return;
       }
 
-      const response = await updateTemplate({
+      const response = await updateTemplate(token, {
         ...template,
         questions: JSON.stringify(formattedQuestions),
         duration: typeof template.duration === 'string' ? parseInt(String(template.duration)) : template.duration,

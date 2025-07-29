@@ -22,6 +22,8 @@ export default function CreateTemplatePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
+  const token = localStorage.getItem('jwt') || '';
+
   // Template form state
   const [template, setTemplate] = useState({
     title: "",
@@ -110,7 +112,7 @@ export default function CreateTemplatePage() {
         return;
       }
 
-      const response = await createTemplate({
+      const response = await createTemplate(token, {
         ...template,
         questions: JSON.stringify(formattedQuestions),
         duration: parseInt(template.duration),

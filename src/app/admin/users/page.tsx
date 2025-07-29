@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/table";
 import { formatDistanceToNow } from "date-fns";
 import { Search, UserCircle } from "lucide-react";
+import { cookies } from "next/headers";
 import Image from "next/image";
 
 interface PageProps {
@@ -22,7 +23,8 @@ export default async function AdminUsersPage({
 }: PageProps) {
   const { page } = await searchParams;
   const currentPage = page ? parseInt(page) : 1;
-  const { users, totalCount, totalPages } = await getAllUsers(currentPage, 10);
+  const token = (await cookies()).get('jwt')?.value || '';
+  const { users, totalCount, totalPages } = await getAllUsers(token, currentPage, 10);
 
   return (
     <>

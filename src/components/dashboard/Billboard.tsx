@@ -1,11 +1,24 @@
 // src/components/dashboard/Billboard.tsx
-import { getCurrentUser } from "@/actions/general.actions";
-import { currentUser } from "@clerk/nextjs/server";
-import Image from "next/image";
+"use client";
 
-export default async function Billboard() {
-    const clerkUser = await currentUser();
-    const user = await getCurrentUser();
+import { useEEIUser } from "@/hooks/use-eei-auth";
+
+export default function Billboard() {
+    const { user, isLoaded } = useEEIUser();
+
+    if (!isLoaded) {
+        return (
+            <div className="bg-gradient-to-r from-yellow-50 to-yellow-100 p-4 md:p-8 rounded-2xl mb-6 md:mb-8 animate-pulse">
+                <div className="flex flex-wrap items-center gap-4 mb-2 md:mb-4">
+                    <div className="p-2 md:p-3">
+                        <div className="w-10 h-10 bg-gray-200 rounded-full"></div>
+                    </div>
+                    <div className="h-6 bg-gray-200 rounded w-48"></div>
+                </div>
+                <div className="h-4 bg-gray-200 rounded w-96"></div>
+            </div>
+        );
+    }
 
     if(!user) {
         return null
@@ -14,13 +27,9 @@ export default async function Billboard() {
     <div className="bg-gradient-to-r from-yellow-50 to-yellow-100 p-4 md:p-8 rounded-2xl mb-6 md:mb-8">
       <div className="flex flex-wrap items-center gap-4 mb-2 md:mb-4">
         <div className="p-2 md:p-3">
-          <Image 
-            src={clerkUser?.imageUrl || ""}
-            alt="User Avatar"
-            width={40}
-            height={40}
-            className="rounded-full"
-          />
+          <div className="w-10 h-10 rounded-full bg-yellow-400 flex items-center justify-center text-white font-medium">
+            {user.name?.charAt(0)?.toUpperCase() || 'U'}
+          </div>
         </div>
         <h1 className="text-xl md:text-2xl font-bold">Welcome back, {user.name}!</h1>
       </div>

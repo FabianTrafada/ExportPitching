@@ -3,27 +3,29 @@ import { Skeleton } from "@/components/ui/skeleton";
 import UserSettingsForm from "@/components/settings/UserSettingsForm";
 import NotificationSettingsForm from "@/components/settings/NotificationSettingsForm";
 import DeleteAccountDialog from "@/components/settings/DeleteAccountDialog";
+import UserCreditsDisplay from "@/components/settings/UserCreditsDisplay";
 import { 
-  getCurrentUserWithClerk, 
-  getUserNotificationPreferences,
-  createUserIfNotExists 
-} from "@/actions/user.actions";
+  getCurrentUserEEIAction, 
+  getUserNotificationPreferencesEEI
+} from "@/actions/user-eei.actions";
 import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
 
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
-  // Ensure the user exists in our database
-  await createUserIfNotExists();
+  const token = (await cookies()).get('jwt')?.value || '';
   
-  const userData = await getCurrentUserWithClerk();
+  const userData = await getCurrentUserEEIAction(token);
+
+  
   
   if (!userData) {
     redirect('/sign-in');
   }
   
   const { dbUser, clerkUser } = userData;
-  const notificationPrefs = await getUserNotificationPreferences();
+  const notificationPrefs = await getUserNotificationPreferencesEEI(token);
   
   return (
     <div className="dashboard-content transition-all duration-300 pt-12 md:pt-0">
@@ -61,22 +63,7 @@ export default async function SettingsPage() {
             <h2 className="text-xl font-semibold mb-4">Credits</h2>
             
             <Suspense fallback={<Skeleton className="h-20 w-full" />}>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-medium">Available Credits</h3>
-                    <p className="text-sm text-gray-500">Used to generate AI feedback</p>
-                  </div>
-                  <span className="text-2xl font-bold text-yellow-500">{dbUser?.credit || 0}</span>
-                </div>
-                
-                <a 
-                  href="/pricing" 
-                  className="block w-full text-center px-4 py-2 bg-yellow-400 hover:bg-yellow-500 text-white rounded-md transition-colors"
-                >
-                  Buy More Credits
-                </a>
-              </div>
+              <UserCreditsDisplay />
             </Suspense>
           </div>
           

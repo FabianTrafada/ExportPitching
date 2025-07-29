@@ -3,6 +3,20 @@ import { ReactNode } from "react"
 import { z } from "zod"
 import * as React from "react"
 
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  clerkUserI: string;
+}
+
+export interface AuthContextType {
+  user: User | null;
+  isLoaded: boolean;
+  isSignedIn: boolean;
+}
+
 export interface AnimatedSectionProps {
     children: ReactNode
     className?: string
@@ -31,6 +45,10 @@ export interface AuthLayoutProps {
 }
 
 export interface DashboardLayoutProps {
+  children: ReactNode
+}
+
+export interface AuthComponentsProps {
   children: ReactNode
 }
 

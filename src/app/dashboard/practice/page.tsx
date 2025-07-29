@@ -8,9 +8,17 @@ import RecommendedTemplates from "@/components/dashboard/RecommendedTemplates";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { notFound } from 'next/navigation';
+import { cookies } from 'next/headers';
 
 export default async function PracticePage() {
-  const user = await getCurrentUser();
+  const cookieStore = await cookies();
+  const jwt = cookieStore.get('jwt')?.value;
+  
+  if (!jwt) {
+    return notFound();
+  }
+  
+  const user = await getCurrentUser(jwt);
   
   if (!user) {
     return notFound();

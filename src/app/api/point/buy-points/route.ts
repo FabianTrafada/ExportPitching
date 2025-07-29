@@ -1,23 +1,83 @@
 import { NextRequest, NextResponse } from "next/server";
 import axios from "axios";
-import { currentUser } from "@clerk/nextjs/server";
 
 import { BuyPointsRequest, ThirdPartyApiResponse } from "@/types/type";
 import { db } from "@/db/neon";
-import { order } from "@/db/schema";
+import { order, users } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { cookies } from "next/headers";
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await currentUser();
+    const tokenCookie = (await cookies()).get('jwt');
 
-    if (!session?.id) {
+    if (!tokenCookie || !tokenCookie.value) {
       return NextResponse.json(
         {
           success: false,
-          error: "Unauthorized. Please login first.",
+          error: "Unauthorized. Please provide authentication token.",
         },
         { status: 401 }
+      );
+    }
+
+    const token = tokenCookie.value;
+
+    // Verify EEI JWT token with their API
+    let eeiUserData;
+    try {
+      const eeiResponse = await fetch(process.env.THIRD_PARTY_URL + '/auth/me', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!eeiResponse.ok) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Invalid or expired token.",
+          },
+          { status: 401 }
+        );
+      }
+
+      const eeiData = await eeiResponse.json();
+      if (!eeiData || !eeiData.data || !eeiData.data.id) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Invalid token response.",
+          },
+          { status: 401 }
+        );
+      }
+
+      eeiUserData = eeiData.data;
+    } catch {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Token verification failed.",
+        },
+        { status: 401 }
+      );
+    }
+
+    // Get user from database using EEI user ID
+    const user = await db.query.users.findFirst({
+      where: eq(users.clerkUserId, eeiUserData.id),
+    });
+
+    if (!user) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "User not found.",
+        },
+        { status: 404 }
       );
     }
     // Parse the request body
@@ -64,7 +124,7 @@ export async function POST(request: NextRequest) {
 
     try {
       await db.insert(order).values({
-        userId: session.id,
+        userId: user.clerkUserId, // Use EEI user ID stored in clerkUserId field
         type: "credit_purchase",
         amount: firstItem.point_price.toString(),
         transactionId: body.order_id,
@@ -83,8 +143,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Get environment variables
-    const thirdPartyUrl = process.env.THIRD_PARTY_URL;
     const thirdPartyToken = process.env.JWT_SECRET;
+    const thirdPartyUrl = process.env.THIRD_PARTY_URL + '/point/buy-point';
 
     if (!thirdPartyUrl || !thirdPartyToken) {
       await db
@@ -117,7 +177,6 @@ export async function POST(request: NextRequest) {
       body, // Pass the body as-is to third-party
       {
         headers,
-        timeout: 30000, // 30 seconds timeout
       }
     );
 

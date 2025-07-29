@@ -11,8 +11,8 @@ import {
   emailUpdateSchema,
   EmailUpdateFormValues
 } from "@/lib/validations/settings";
-import { UserButton } from "@clerk/nextjs";
-import { updateUserProfile, updateUserEmail } from "@/actions/user.actions";
+import { UserButtonEEI } from "@/components/auth/UserButtonEEI";
+import { updateUserProfileEEI, updateUserEmailEEI } from "@/actions/user-eei.actions";
 import { toast } from "sonner";
 import { MailIcon, UserIcon, Check, Loader2 } from "lucide-react";
 
@@ -30,6 +30,8 @@ export default function UserSettingsForm({ initialData }: UserSettingsFormProps)
   const [isEmailSubmitting, setIsEmailSubmitting] = useState(false);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [isEditingEmail, setIsEditingEmail] = useState(false);
+
+  const token = localStorage.getItem('jwt') || '';
 
   // Profile form
   const {
@@ -62,7 +64,7 @@ export default function UserSettingsForm({ initialData }: UserSettingsFormProps)
   const onProfileSubmit = async (data: UserProfileUpdateFormValues) => {
     try {
       setIsProfileSubmitting(true);
-      const result = await updateUserProfile(data);
+      const result = await updateUserProfileEEI(token, data);
       
       if (result.success) {
         toast.success("Profile updated successfully");
@@ -83,7 +85,7 @@ export default function UserSettingsForm({ initialData }: UserSettingsFormProps)
   const onEmailSubmit = async (data: EmailUpdateFormValues) => {
     try {
       setIsEmailSubmitting(true);
-      const result = await updateUserEmail(data.email);
+      const result = await updateUserEmailEEI(token, data.email);
       
       if (result.success) {
         toast.success(result.message || "Email updated successfully");
@@ -121,16 +123,7 @@ export default function UserSettingsForm({ initialData }: UserSettingsFormProps)
     <div className="space-y-8">
       <div className="flex items-center">
         <div className="flex justify-center items-center ml-5 h-16 w-16">
-          <UserButton 
-            appearance={{
-              elements: {
-                userButtonAvatarBox: "h-16 w-16",
-                userButtonBox: "h-16 w-16",
-                userButtonTrigger: "h-16 w-16 focus:outline-none focus:ring-0",
-                userButtonAvatarImage: "h-16 w-16",
-              },
-            }}
-          />
+          <UserButtonEEI />
         </div>
         <div>
           <h3 className="font-medium">Profile Picture</h3>

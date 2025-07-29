@@ -4,8 +4,7 @@ import { createFeedback } from "@/actions/general.actions";
 import { cn } from "@/lib/utils";
 import { vapi } from "@/lib/vapi.sdk";
 import { AgentProps, interviewer } from "@/types/type";
-import { useUser } from "@clerk/nextjs";
-import Image from "next/image";
+import { useEEIUser } from "@/hooks/use-eei-auth";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Phone, PhoneOff, Loader2 } from "lucide-react";
@@ -29,7 +28,7 @@ export default function Agent({
   feedbackId,
   questions,
 }: AgentProps) {
-  const user = useUser();
+  const {user} = useEEIUser();
   const router = useRouter();
   const [callStatus, setCallStatus] = useState<CallStatus>(CallStatus.INACTIVE);
   const [messages, setMessages] = useState<SavedMessage[]>([]);
@@ -195,13 +194,9 @@ export default function Agent({
           <div className="px-6 py-8 flex flex-col items-center">
             <div className="relative">
               <div className="rounded-full p-1 bg-yellow-400">
-                <Image
-                  src={user.user?.imageUrl || "/placeholder.jpg"}
-                  alt="User Avatar"
-                  width={120}
-                  height={120}
-                  className="rounded-full object-cover size-24 border-2 border-white"
-                />
+                <div className="h-8 w-8 rounded-full bg-yellow-400 flex items-center justify-center text-white font-medium">
+                    {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+                  </div>
               </div>
             </div>
             <h3 className="text-2xl font-bold text-gray-800 mt-4">{username || "User"}</h3>

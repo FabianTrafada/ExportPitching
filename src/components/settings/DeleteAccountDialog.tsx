@@ -11,7 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { deleteUserAccount } from "@/actions/user.actions";
+import { deleteUserAccountEEI } from "@/actions/user-eei.actions";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
@@ -21,10 +21,12 @@ export default function DeleteAccountDialog() {
   const [isDeleting, setIsDeleting] = useState(false);
   const router = useRouter();
 
+  const token = localStorage.getItem('jwt') || '';
+
   const handleDeleteAccount = async () => {
     try {
       setIsDeleting(true);
-      const result = await deleteUserAccount();
+      const result = await deleteUserAccountEEI(token);
       
       if (result.success) {
         toast.success("Your account has been deleted");

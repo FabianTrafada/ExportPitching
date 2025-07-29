@@ -3,9 +3,17 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { format } from 'date-fns';
+import { cookies } from 'next/headers';
 
 export default async function MyFeedbackPage() {
-  const user = await getCurrentUser();
+  const cookieStore = await cookies();
+  const jwt = cookieStore.get('jwt')?.value;
+  
+  if (!jwt) {
+    return notFound();
+  }
+  
+  const user = await getCurrentUser(jwt);
   
   if (!user) {
     return notFound();

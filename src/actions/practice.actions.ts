@@ -5,9 +5,9 @@ import { db } from "@/db/neon";
 import { pitchingSessions, practiceTemplates, users } from "@/db/schema";
 import { eq, and, inArray, desc, sql } from "drizzle-orm";
 
-export async function startPracticeSession(id: number) {
+export async function startPracticeSession(id: number, token: string) {
   try {
-    const user = await getCurrentUser();
+    const user = await getCurrentUser(token);
 
     if (!user) {
       throw new Error("User not authenticated");

@@ -3,7 +3,8 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import QueryProvider from "@/providers/query-provider";
-import { ClerkProvider } from "@clerk/nextjs";
+import { UserProvider } from "@/hooks/use-eei-auth";
+import { AuthCookieSync } from "@/components/auth/AuthCookieSync";
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Toaster } from "@/components/ui/sonner";
 
@@ -72,23 +73,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider>
-      <QueryProvider>
-        <html lang="en" suppressHydrationWarning className="scroll-smooth">
-          <body className={`${inter.className} antialiased`}>
-            <ThemeProvider
-              attribute={"class"}
-              defaultTheme="light"
-              enableSystem
-              disableTransitionOnChange
-            >
-              {children}
-              <SpeedInsights />
-              <Toaster />
-            </ThemeProvider>
-          </body>
-        </html>
-      </QueryProvider>
-    </ClerkProvider>
+      <UserProvider>
+        <QueryProvider>
+          <html lang="en" suppressHydrationWarning className="scroll-smooth">
+            <body className={`${inter.className} antialiased`}>
+              <ThemeProvider
+                attribute={"class"}
+                defaultTheme="light"
+                enableSystem
+                disableTransitionOnChange
+              >
+                <AuthCookieSync />
+                {children}
+                <SpeedInsights />
+                <Toaster />
+              </ThemeProvider>
+            </body>
+          </html>
+        </QueryProvider>
+      </UserProvider>
   );
 }

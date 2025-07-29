@@ -13,12 +13,16 @@ import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { menuItems } from '@/constants/sidelinks';
-import { SignOutButton, UserButton, useUser } from '@clerk/nextjs';
+import { useEEIUser } from '@/hooks/use-eei-auth';
 
 export default function Sidebar() {
   const [isCollapsed, setIsCollapsed] = useState(true);
-  const { user } = useUser();
+  const { user, signOut } = useEEIUser();
   const pathname = usePathname();
+
+  const handleSignOut = () => {
+    signOut();
+  };
 
   useEffect(() => {
     document.body.setAttribute('data-sidebar', isCollapsed ? 'collapsed' : 'expanded');
@@ -149,15 +153,17 @@ export default function Sidebar() {
                     isCollapsed ? 'justify-center' : 'justify-start'
                   )}
                 >
-                  <UserButton afterSignOutUrl="/" />
+                  <div className="h-8 w-8 rounded-full bg-yellow-400 flex items-center justify-center text-white font-medium">
+                    {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+                  </div>
                   
                   {!isCollapsed && user && (
                     <div className="flex flex-col items-start min-w-0 flex-1">
                       <span className="text-sm font-medium text-gray-800 truncate w-full">
-                        {user?.firstName} {user?.lastName}
+                        {user.name}
                       </span>
                       <span className="text-xs text-gray-500 truncate w-full">
-                        {user?.emailAddresses[0]?.emailAddress}
+                        {user.email}
                       </span>
                     </div>
                   )}
@@ -165,7 +171,7 @@ export default function Sidebar() {
               </TooltipTrigger>
               {isCollapsed && (
                 <TooltipContent side="right" className='border border-gray-200 bg-white shadow-md px-3 py-1.5 text-xs'>
-                  <p>{user?.firstName} {user?.lastName}</p>
+                  <p>{user?.name}</p>
                 </TooltipContent>
               )}
             </Tooltip>
@@ -174,12 +180,13 @@ export default function Sidebar() {
           {/* Sign Out Button */}
           {!isCollapsed && (
             <div className="px-3 pb-3">
-              <SignOutButton>
-                <button className="flex w-full items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-xl hover:bg-gray-100 transition-colors">
-                  <LogOut className="h-4 w-4 mr-3" />
-                  Sign Out
-                </button>
-              </SignOutButton>
+              <button 
+                onClick={handleSignOut}
+                className="flex w-full items-center px-3 py-2 text-sm font-medium text-gray-700 rounded-xl hover:bg-gray-100 transition-colors"
+              >
+                <LogOut className="h-4 w-4 mr-3" />
+                Sign Out
+              </button>
             </div>
           )}
 
@@ -188,11 +195,12 @@ export default function Sidebar() {
             <div className="px-3 pb-3">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <SignOutButton>
-                    <button className="flex w-full items-center justify-center p-2 text-gray-700 rounded-xl hover:bg-gray-100 transition-colors">
-                      <LogOut className="h-4 w-4" />
-                    </button>
-                  </SignOutButton>
+                  <button 
+                    onClick={handleSignOut}
+                    className="flex w-full items-center justify-center p-2 text-gray-700 rounded-xl hover:bg-gray-100 transition-colors"
+                  >
+                    <LogOut className="h-4 w-4" />
+                  </button>
                 </TooltipTrigger>
                 <TooltipContent side="right" className='border border-gray-200 bg-white shadow-md px-3 py-1.5 text-xs'>
                   <p>Sign Out</p>

@@ -10,10 +10,15 @@ import {
   LogOut, 
   BarChart
 } from "lucide-react";
-import { SignOutButton } from "@clerk/nextjs";
+import { useEEIUser } from "@/hooks/use-eei-auth";
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { signOut } = useEEIUser();
+
+  const handleSignOut = () => {
+    signOut();
+  };
 
   const navItems = [
     {
@@ -67,12 +72,13 @@ export function Sidebar() {
           })}
         </nav>
         <div className="pt-6 mt-6 border-t border-gray-200">
-          <SignOutButton>
-            <button className="flex w-full items-center px-4 py-3 text-sm font-medium text-gray-700 rounded-lg hover:bg-gray-100">
-              <LogOut className="h-5 w-5 mr-3" />
-              Sign Out
-            </button>
-          </SignOutButton>
+          <button 
+            onClick={handleSignOut}
+            className="flex w-full items-center px-4 py-3 text-sm font-medium text-gray-700 rounded-lg hover:bg-gray-100"
+          >
+            <LogOut className="h-5 w-5 mr-3" />
+            Sign Out
+          </button>
         </div>
       </div>
     </div>

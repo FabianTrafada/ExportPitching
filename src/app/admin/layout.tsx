@@ -1,29 +1,59 @@
-import { redirect } from "next/navigation";
-import { Sidebar } from "@/components/admin/Sidebar";
-import { currentUser } from "@clerk/nextjs/server";
-import { isUserAdmin } from "@/actions/admin.actions";
-import { Toaster } from "@/components/ui/sonner";
+"use client";
 
-export default async function AdminLayout({
+import { redirect } from "next/navigation";
+
+import { Sidebar } from "@/components/admin/Sidebar";
+import { useEEIUser } from "@/hooks/use-eei-auth";
+import { Toaster } from "@/components/ui/sonner";
+import { useEffect, useState } from "react";
+import { isUserAdmin } from "@/actions/admin.actions";
+
+export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const user = await currentUser();
-  
-  // If user is not logged in, redirect to sign-in
-  if (!user || !user.id) {
-    redirect("/sign-in");
+  const { user, isLoaded } = useEEIUser();
+  const [isChecking, setIsChecking] = useState(true);
+
+  useEffect(() => {
+    const checkAdminStatus = async () => {
+      if (!isLoaded) return;
+
+      // If user is not logged in, redirect to sign-in
+      if (!user) {
+        redirect("/sign-in");
+        return;
+      }
+
+      try {
+        // Use the isUserAdmin function from admin.actions.ts
+        const adminCheck = await isUserAdmin(user.clerkUserId);
+
+        // If not an admin, redirect to dashboard
+        if (!adminCheck) {
+          redirect("/dashboard");
+          return;
+        }
+
+        setIsChecking(false);
+      } catch (error) {
+        console.error("Error checking admin status:", error);
+        redirect("/dashboard");
+      }
+    };
+
+    checkAdminStatus();
+  }, [user, isLoaded]);
+
+  if (!isLoaded || isChecking) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-yellow-500"></div>
+      </div>
+    );
   }
-  
-  // Check if user is an admin directly from database
-  const isAdmin = await isUserAdmin(user.id);
-  
-  // If not an admin, redirect to dashboard
-  if (!isAdmin) {
-    redirect("/dashboard");
-  }
-  
+
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
@@ -33,4 +63,4 @@ export default async function AdminLayout({
       </div>
     </div>
   );
-} 
+}

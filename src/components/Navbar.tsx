@@ -2,7 +2,8 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
+import { SignedIn, SignedOut } from "@/components/auth/AuthComponents";
+import { UserButtonEEI } from "@/components/auth/UserButtonEEI";
 import { Menu, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -15,9 +16,6 @@ export default function Navbar() {
   const router = useRouter();
   const signInClick = () => {
     router.push("/sign-in");
-  };
-  const signUpClick = () => {
-    router.push("/sign-up");
   };
   return (
     <motion.nav
@@ -101,20 +99,13 @@ export default function Navbar() {
               <SignedOut>
                 <Button
                   onClick={signInClick}
-                  variant="outline"
-                  className="border-2 border-yellow-400 bg-white text-gray-800 font-medium"
+                  className="bg-yellow-400 text-white hover:bg-yellow-500 font-medium"
                 >
                   Log In
                 </Button>
-                <Button
-                  onClick={signUpClick}
-                  className="bg-yellow-400 hover:bg-yellow-500 text-white font-medium"
-                >
-                  Sign Up
-                </Button>
               </SignedOut>
               <SignedIn>
-                <UserButton />
+                <UserButtonEEI />
               </SignedIn>
             </motion.div>
           </div>
@@ -140,7 +131,7 @@ export default function Navbar() {
         <AnimatePresence>
           {isMenuOpen && (
             <motion.div
-              className="md:hidden mt-4 pb-4 space-y-4"
+              className="md:hidden mt-4 pt-4 pb-4"
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
@@ -156,47 +147,46 @@ export default function Navbar() {
                   <Link
                     href={item.href}
                     className="block text-gray-800 hover:text-yellow-500 py-2 transition-colors"
+                    onClick={() => setIsMenuOpen(false)}
                   >
                     {item.name}
                   </Link>
                 </motion.div>
               ))}
               <SignedIn>
-                <Link
-                  href={"/dashboard"}
-                  className="text-gray-800 hover:text-yellow-500 transition-colors"
+                <motion.div
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.05 * navItems.length }}
                 >
-                  Dashboard
-                </Link>
+                  <Link
+                    href={"/dashboard"}
+                    className="block text-gray-800 hover:text-yellow-500 py-2 transition-colors"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Dashboard
+                  </Link>
+                </motion.div>
               </SignedIn>
               <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 1 }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="space-x-4"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="mt-4 pt-4 border-t border-gray-200"
               >
                 <SignedOut>
                   <Button
                     onClick={signInClick}
-                    variant="outline"
-                    className="border-2 border-yellow-400 bg-white text-gray-800 font-medium"
+                    className="w-full bg-yellow-400 text-white hover:bg-yellow-500 font-medium"
                   >
                     Log In
                   </Button>
-                  <Button
-                    onClick={signUpClick}
-                    className="bg-yellow-400 hover:bg-yellow-500 text-white font-medium"
-                  >
-                    Sign Up
-                  </Button>
                 </SignedOut>
-                <div className="mt-4">
-                  <SignedIn>
-                    <UserButton />
-                  </SignedIn>
-                </div>
+                <SignedIn>
+                  <div className="flex items-center justify-center">
+                    <UserButtonEEI />
+                  </div>
+                </SignedIn>
               </motion.div>
             </motion.div>
           )}

@@ -1,23 +1,72 @@
 "use server";
 
-import { db } from "@/db/neon";
-import { practiceTemplates, users, pitchFeedback, pitchingSessions } from "@/db/schema";
-import { CreateFeedbackParams, exportPitchFeedbackSchema } from "@/types/type";
-import { currentUser } from "@clerk/nextjs/server";
+import axios from "axios";
+import { google } from "@ai-sdk/google";
 import { and, eq, ilike, count, sql } from "drizzle-orm";
 import { generateObject } from "ai";
-import { google } from "@ai-sdk/google";
+import jwt from "jsonwebtoken"
+
+import { CreateFeedbackParams, exportPitchFeedbackSchema } from "@/types/type";
+import { practiceTemplates, users, pitchFeedback, pitchingSessions } from "@/db/schema";
 import { notifyFeedbackReady } from '@/lib/notification-manager';
+import { db } from "@/db/neon";
 
-export async function getCurrentUser() {
-  const clerkUser = await currentUser();
+const secret_jwt = process.env.SECRET_JWT || ''
 
-  if (!clerkUser) {
+export async function verifEEIJWT(token: string) {
+  try {
+    const res = await axios.get(process.env.THIRD_PARTY_URL + '/auth/me', {
+      headers: {
+        Authorization: `Bearer ${token}`
+      } 
+    })
+
+    const result = res.data.data
+
+    let user = await db.query.users.findFirst({
+      where: eq(users.clerkUserId, result.id),
+    });
+
+    if(!user) {
+      const [{ id: insertedId }] = await db.insert(users).values({
+        email: result.email,
+        name: result.name,
+        clerkUserId: result.id,
+        role: result.role.role_name
+      }).returning({ id: users.id });
+
+      const newUser = await db.query.users.findFirst({
+        where: eq(users.id, insertedId)
+      })
+
+      user = newUser
+    }
+
+    const tokenPitch = jwt.sign({
+      id: user?.id || '',
+      email: user?.email,
+      name: user?.name
+    }, secret_jwt)
+
+    return { user, tokenPitch };
+  } catch (error) {
+    console.error('Error decoding JWT Token:', error);
+  }
+}
+
+export async function getCurrentUser(token: string) {
+  const eeiUser = await axios.get(process.env.THIRD_PARTY_URL + '/auth/me', {
+    headers: {
+        Authorization: `Bearer ${token}`
+    } 
+  })
+
+  if (!eeiUser.data.data.id) {
     return null;
   }
 
   const user = await db.query.users.findFirst({
-    where: eq(users.clerkUserId, clerkUser.id),
+    where: eq(users.clerkUserId, eeiUser.data.data.id),
   });
 
   return user;
@@ -315,5 +364,21 @@ export async function getUserPitchFeedback(userId: number) {
   } catch (error) {
     console.error("Error fetching user pitch feedback:", error);
     throw new Error("Failed to fetch user pitch feedback");
+  }
+}
+
+export async function getCurrentUserCredit(id: number) {
+  try {
+    const response = await axios.get(process.env.THIRD_PARTY_URL + `/point/get-point/${id}`, {
+      headers: {
+        Authorization: `Bearer ${process.env.JWT_SECRET}`
+      }
+    })
+
+    const credit = response.data.data.point
+
+    return credit;
+  } catch {
+    throw new Error("Failed to fetch user credit");
   }
 }

@@ -29,6 +29,8 @@ export default function DeleteTemplateForm({
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState("");
 
+  const token = localStorage.getItem('jwt') || '';
+
   // Display error if template is not found
   if (!initialTemplate) {
     return (
@@ -52,7 +54,7 @@ export default function DeleteTemplateForm({
     setError("");
 
     try {
-      const response = await deleteTemplate(templateId);
+      const response = await deleteTemplate(token, templateId);
 
       if (response.success) {
         router.push("/admin/templates");

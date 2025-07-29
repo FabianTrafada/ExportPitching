@@ -4,12 +4,11 @@ import { db } from "@/db/neon";
 import { practiceTemplates, users, pitchingSessions, pitchFeedback } from "@/db/schema";
 import { eq, sql, desc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { currentUser } from "@clerk/nextjs/server";
 
 // Get all users with their roles
-export async function getAllUsers(page = 1, pageSize = 10) {
+export async function getAllUsers(token: string, page = 1, pageSize = 10) {
   try {
-    await verifyAdmin();
+    await verifyAdmin(token);
     
     const offset = (page - 1) * pageSize;
     
@@ -42,11 +41,11 @@ export async function getAllUsers(page = 1, pageSize = 10) {
   }
 }
 
-// Get user role by Clerk user ID
-export async function getUserRole(clerkUserId: string) {
+// Get user role by EEI user ID
+export async function getUserRole(eeiUserId: string) {
   try {
     const user = await db.query.users.findFirst({
-      where: eq(users.clerkUserId, clerkUserId),
+      where: eq(users.clerkUserId, eeiUserId),
       columns: { role: true }
     });
     
@@ -58,9 +57,9 @@ export async function getUserRole(clerkUserId: string) {
 }
 
 // Check if a user is an admin
-export async function isUserAdmin(clerkUserId: string) {
+export async function isUserAdmin(eeiUserId: string) {
   try {
-    const role = await getUserRole(clerkUserId);
+    const role = await getUserRole(eeiUserId);
     return role === "admin";
   } catch (error) {
     console.error('Error checking admin status:', error);
@@ -69,9 +68,9 @@ export async function isUserAdmin(clerkUserId: string) {
 }
 
 // Update user role
-export async function updateUserRole(userId: number, newRole: "user" | "admin") {
+export async function updateUserRole(token: string, userId: number, newRole: "user" | "admin") {
   try {
-    await verifyAdmin();
+    await verifyAdmin(token);
     
     const result = await db.update(users)
       .set({ 
@@ -91,20 +90,41 @@ export async function updateUserRole(userId: number, newRole: "user" | "admin") 
 }
 
 // Middleware to verify the user is an admin
-export async function verifyAdmin() {
+export async function verifyAdmin(token: string) {
   try {
-    const clerkUser = await currentUser();
-    
-    if (!clerkUser) {
+    if (!token) {
       throw new Error('Unauthorized: Admin access required');
     }
-    
-    // Get user from database to check role
+
+    // Get user data from EEI API
+    const response = await fetch(process.env.THIRD_PARTY_URL + '/auth/me', {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('Unauthorized: Invalid token');
+    }
+
+    const eeiData = await response.json();
+    if (!eeiData || !eeiData.data || !eeiData.data.id) {
+      throw new Error('Unauthorized: Invalid token data');
+    }
+
+    // Get user from database using the EEI user ID
     const user = await db.query.users.findFirst({
-      where: eq(users.clerkUserId, clerkUser.id),
+      where: eq(users.clerkUserId, eeiData.data.id),
+      columns: { role: true }
     });
     
-    if (!user || user.role !== 'admin') {
+    if (!user) {
+      throw new Error('Unauthorized: User not found');
+    }
+    
+    if (user.role !== 'admin') {
       throw new Error('Unauthorized: Admin access required');
     }
     
@@ -116,9 +136,9 @@ export async function verifyAdmin() {
 }
 
 // Get template by ID
-export async function getTemplateById(id: number) {
+export async function getTemplateById(token: string, id: number) {
   try {
-    await verifyAdmin();
+    await verifyAdmin(token);
 
     const template = await db.query.practiceTemplates.findFirst({
       where: eq(practiceTemplates.id, id),
@@ -133,9 +153,9 @@ export async function getTemplateById(id: number) {
 
 // Create new template
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function createTemplate(templateData: any) {
+export async function createTemplate(token: string, templateData: any) {
   try {
-    await verifyAdmin();
+    await verifyAdmin(token);
 
     const result = await db.insert(practiceTemplates).values({
       title: templateData.title,
@@ -171,9 +191,9 @@ export async function createTemplate(templateData: any) {
 
 // Update template
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function updateTemplate(templateData: any) {
+export async function updateTemplate(token: string, templateData: any) {
   try {
-    await verifyAdmin();
+    await verifyAdmin(token);
 
     if (!templateData.id) {
       throw new Error('Template ID is required');
@@ -214,9 +234,9 @@ export async function updateTemplate(templateData: any) {
 }
 
 // Delete template with cascade deletion
-export async function deleteTemplate(id: number) {
+export async function deleteTemplate(token: string, id: number) {
   try {
-    await verifyAdmin();
+    await verifyAdmin(token);
 
     // Step 1: Get all pitching sessions for this template
     const sessions = await db
@@ -274,9 +294,9 @@ export async function deleteTemplate(id: number) {
 }
 
 // Get admin dashboard stats
-export async function getAdminDashboardStats() {
+export async function getAdminDashboardStats(token: string) {
   try {
-    await verifyAdmin();
+    await verifyAdmin(token);
 
     // Get template count
     const templateCount = await db

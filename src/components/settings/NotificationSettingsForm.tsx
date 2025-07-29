@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { updateNotificationPreferences } from "@/actions/user.actions";
+import { updateNotificationPreferencesEEI } from "@/actions/user-eei.actions";
 import { toast } from "sonner";
 import { NotificationSettingsFormProps } from "@/types/type";
 
@@ -11,12 +11,14 @@ export default function NotificationSettingsForm({ initialPreferences }: Notific
   const [emailNotifications, setEmailNotifications] = useState(initialPreferences.emailNotifications);
   const [feedbackAlerts, setFeedbackAlerts] = useState(initialPreferences.feedbackAlerts);
 
+  const token = localStorage.getItem('jwt') || '';
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     try {
       setIsLoading(true);
-      const result = await updateNotificationPreferences({
+      const result = await updateNotificationPreferencesEEI(token, {
         emailNotifications,
         feedbackAlerts,
       });

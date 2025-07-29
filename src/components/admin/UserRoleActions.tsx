@@ -23,13 +23,14 @@ type UserType = {
 
 export default function UserRoleActions({ user }: { user: UserType }) {
   const [loading, setLoading] = useState(false);
+  const token = localStorage.getItem('jwt') || '';
 
   const changeRole = async (newRole: "user" | "admin") => {
     if (newRole === user.role) return;
     
     setLoading(true);
     try {
-      const result = await updateUserRole(user.id, newRole);
+      const result = await updateUserRole(token, user.id, newRole);
       
       if (result.success) {
         toast("Role updated", {
