@@ -3,12 +3,36 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { RouteGuard } from '@/components/RouteGuard';
+import { toast } from 'sonner';
 
 const LoginPage = () => {
   const handleSubmit = () => {
-    const currentUrl = window.location.origin
-    const callbackUrl = encodeURIComponent(currentUrl + "/onboarding");
-    window.location.href = `https://dev.exportexpert.id/signin?callback=${callbackUrl}`
+    try {
+      const currentUrl = window.location.origin;
+      
+      if (!currentUrl) {
+        toast.error('Unable to get current URL. Please refresh and try again.');
+        return;
+      }
+      
+      const callbackUrl = encodeURIComponent(currentUrl + "/onboarding");
+      const loginUrl = `https://dev.exportexpert.id/signin?callback=${callbackUrl}`;
+      
+      // Validate callback parameter exists
+      if (!loginUrl.includes('callback=')) {
+        toast.error('Failed to generate login URL. Please try again.');
+        return;
+      }
+      
+      // Log for debugging
+      console.log('Redirecting to:', loginUrl);
+      
+      window.location.href = loginUrl;
+      
+    } catch (error) {
+      console.error('Login redirect error:', error);
+      toast.error('Login failed. Please try again or contact support.');
+    }
   }
   
   return (
