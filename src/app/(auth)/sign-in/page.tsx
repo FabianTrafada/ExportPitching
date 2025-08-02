@@ -16,7 +16,7 @@ const LoginPage = () => {
       }
       
       const callbackUrl = encodeURIComponent(currentUrl + "/onboarding");
-      const loginUrl = `https://dev.exportexpert.id/signin?callback=${callbackUrl}`;
+      const loginUrl = `https://exportexpert.id/signin?callback=${callbackUrl}`;
       
       // Validate callback parameter exists
       if (!loginUrl.includes('callback=')) {
