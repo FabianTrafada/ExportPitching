@@ -32,7 +32,7 @@ export async function startPracticeSessionEEI(templateId: number, token: string)
           quantity: 10
       }, {
         headers: {
-          'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NzYsIm5hbWUiOiJTVVBFUiBBRE1JTiIsImlhdCI6MTc1MDkxMTkxNywiZXhwIjo0ODYxMzExOTE3fQ.YWBZxXzBtym--OckKpY2pj5IvvygPYBMjcfVwyPcJLo`,
+          'Authorization': `Bearer ${process.env.JWT_SECRET}`,
           'Content-Type': 'application/json'
         },
       });
