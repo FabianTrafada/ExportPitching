@@ -82,21 +82,21 @@ export default function Footer() {
               <ul className="space-y-4">
                 <li className="flex">
                   <MapPin className="h-5 w-5 text-yellow-500 mr-3 flex-shrink-0" aria-hidden="true" />
-                  <span className="text-gray-500">Jl. Export Indonesia No. 123, Jakarta, Indonesia</span>
+                  <span className="text-gray-500">Ruko Orchard PHR No.6 Bekasi, Jawa Barat</span>
                 </li>
                 <li className="flex">
                   <Phone className="h-5 w-5 text-yellow-500 mr-3 flex-shrink-0" aria-hidden="true" />
-                  <a href="tel:+622112345678" className="text-gray-500 hover:text-yellow-500 transition-colors">
-                    +62 21 1234 5678
+                  <a href="tel:+6287889091404" className="text-gray-500 hover:text-yellow-500 transition-colors">
+                    +62 878-8909-1404
                   </a>
                 </li>
                 <li className="flex">
                   <Mail className="h-5 w-5 text-yellow-500 mr-3 flex-shrink-0" aria-hidden="true" />
                   <a
-                    href="mailto:info@exportpitch.ai"
+                    href="mailto:info@exportexpert.id"
                     className="text-gray-500 hover:text-yellow-500 transition-colors"
                   >
-                    info@exportpitch.ai
+                    info@exportexpert.id
                   </a>
                 </li>
               </ul>
