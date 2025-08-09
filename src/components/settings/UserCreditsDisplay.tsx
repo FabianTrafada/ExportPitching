@@ -62,7 +62,7 @@ export default function UserCreditsDisplay() {
         </div>
         
         <Link 
-          href="/pricing" 
+          href="/dashboard/point/topup" 
           className="block w-full text-center px-4 py-2 bg-yellow-400 hover:bg-yellow-500 text-white rounded-md transition-colors"
         >
           Buy More Credits
@@ -82,7 +82,7 @@ export default function UserCreditsDisplay() {
       </div>
       
       <Link 
-        href="/pricing" 
+        href="/dashboard/point/topup" 
         className="block w-full text-center px-4 py-2 bg-yellow-400 hover:bg-yellow-500 text-white rounded-md transition-colors"
       >
         Buy More Credits
