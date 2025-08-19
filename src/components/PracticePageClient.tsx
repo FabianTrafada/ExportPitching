@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getPracticeById } from "@/actions/general.actions";
+import { getPracticeById } from '@/actions/practice-eei.actions';
 import { startPracticeSessionEEI } from "@/actions/practice-eei.actions";
 import Agent from "@/components/Agent";
 import { useEEIUser } from '@/hooks/use-eei-auth';
@@ -39,6 +39,7 @@ export default function PracticePageClient({ templateId }: PracticePageProps) {
           return;
         }
         setPitching(template);
+        console.log(template);
 
         // Start practice session
         const token = localStorage.getItem('jwt');
@@ -155,6 +156,8 @@ export default function PracticePageClient({ templateId }: PracticePageProps) {
         userId={user.id}
         pitchingId={pitchingId}
         questions={pitching.questions}
+        language={pitching.language}
+        duration={pitching.duration}
       />
     </div>
   );

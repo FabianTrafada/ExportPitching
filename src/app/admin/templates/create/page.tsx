@@ -16,8 +16,7 @@ import {
 import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
 import { createTemplate } from "@/actions/admin.actions";
 import ImageUploader from "@/components/ImageUploader";
-
-export default function CreateTemplatePage() {
+  export default function CreateTemplatePage() {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -34,6 +33,7 @@ export default function CreateTemplatePage() {
     industry: "",
     targetMarket: "",
     targetMarketCode: "",
+    language: "",
     imageUrl: "",
   });
 
@@ -276,6 +276,18 @@ JSON format:
                     value={template.targetMarketCode}
                     onChange={handleChange}
                     placeholder="e.g. US, EU"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="language" className="mb-2">Language</Label>
+                  <Input 
+                    id="language"
+                    name="language"
+                    value={template.language}
+                    onChange={handleChange}
+                    placeholder="e.g. English, Spanish, French"
                     required
                   />
                 </div>

@@ -28,6 +28,7 @@ interface TemplateType {
   industry: string;
   targetMarket: string;
   targetMarketCode: string;
+  language: string;
   imageUrl: string | null;
   isActive: boolean;
   usageCount: number;
@@ -66,6 +67,7 @@ export default function EditTemplateForm({ initialTemplate }: { initialTemplate:
     industry: initialTemplate?.industry || "",
     targetMarket: initialTemplate?.targetMarket || "",
     targetMarketCode: initialTemplate?.targetMarketCode || "",
+    language: initialTemplate?.language || "",
     imageUrl: initialTemplate?.imageUrl || "",
     isActive: initialTemplate?.isActive ?? true,
     usageCount: initialTemplate?.usageCount || 0,
@@ -352,6 +354,18 @@ JSON format:
                     value={template.targetMarketCode}
                     onChange={handleChange}
                     placeholder="e.g. US, EU"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="language" className="mb-2">Language</Label>
+                  <Input 
+                    id="language"
+                    name="language"
+                    value={template.language}
+                    onChange={handleChange}
+                    placeholder="e.g. English, Spanish, French"
                     required
                   />
                 </div>

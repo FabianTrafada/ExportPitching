@@ -18,14 +18,10 @@ const LoginPage = () => {
       const callbackUrl = encodeURIComponent(currentUrl + "/onboarding");
       const loginUrl = `https://exportexpert.id/signin?callback=${callbackUrl}`;
       
-      // Validate callback parameter exists
       if (!loginUrl.includes('callback=')) {
         toast.error('Failed to generate login URL. Please try again.');
         return;
       }
-      
-      // Log for debugging
-      console.log('Redirecting to:', loginUrl);
       
       window.location.href = loginUrl;
       

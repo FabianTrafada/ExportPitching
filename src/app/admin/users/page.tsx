@@ -116,7 +116,6 @@ export default async function AdminUsersPage({
               <Button 
                 variant="outline" 
                 disabled={currentPage === 1} 
-                onClick={() => {}}
                 asChild
               >
                 <a href={`/admin/users?page=${currentPage - 1}`}>
@@ -126,7 +125,6 @@ export default async function AdminUsersPage({
               <Button
                 variant="outline"
                 disabled={currentPage === totalPages}
-                onClick={() => {}}
                 asChild
               >
                 <a href={`/admin/users?page=${currentPage + 1}`}>

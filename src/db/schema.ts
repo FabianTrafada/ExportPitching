@@ -33,6 +33,7 @@ export const practiceTemplates = pgTable("practice_templates", {
     industry: text("industry").notNull(),
     targetMarket: text("target_market").notNull(),
     targetMarketCode: text("target_market_code").notNull(),
+    language: text("language").notNull().default("English"),
     imageUrl: text("image_url"),
     isActive: boolean("is_active").notNull().default(true),
     usageCount: integer("usage_count").notNull().default(0),

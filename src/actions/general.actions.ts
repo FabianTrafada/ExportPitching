@@ -3,7 +3,7 @@
 import axios from "axios";
 import { google } from "@ai-sdk/google";
 import { and, eq, ilike, count, sql } from "drizzle-orm";
-import { generateObject } from "ai";
+import { generateObject, generateText } from "ai";
 import jwt from "jsonwebtoken"
 
 import { CreateFeedbackParams, exportPitchFeedbackSchema } from "@/types/type";
@@ -175,6 +175,21 @@ export async function getUniqueIndustries() {
   return result.map((r) => r.industry);
 }
 
+export async function getTranslatedFirstMessage(language: string) {
+  const firstMessage = "Hello! Thank you for taking the time to speak with me today. I'm excited to learn more about the product."
+
+    const response = await generateText({
+      model: google("gemini-2.0-flash"),
+      prompt: `
+      You are a translator. You are given a message in English and you need to translate it to ${language}. Make it short, concise, and professional.
+      Only return the translated message, no other text.
+      Message: ${firstMessage}
+      `
+    })
+
+    return response.text;
+}
+
 export async function createFeedback(params: CreateFeedbackParams) {
   const { pitchingId, userId, transcript, feedbackId } = params;
 
@@ -191,7 +206,7 @@ export async function createFeedback(params: CreateFeedbackParams) {
       }),
       schema: exportPitchFeedbackSchema,
       prompt: `
-            You are an AI pitching analyzing a pitching exercise. Your task is to evaluate the seller based on structured categories. Be thorough and detailed in your analysis. Don't be lenient with the seller. If there are mistakes or areas for improvement, point them out.
+            You are an AI pitching analyzing a pitching exercise. Your task is to evaluate the seller not assistant based on structured categories. Be thorough and detailed in your analysis. Don't be lenient with the seller. If there are mistakes or areas for improvement, point them out.
         Transcript:
         ${formattedTranscript}
 
@@ -203,7 +218,7 @@ export async function createFeedback(params: CreateFeedbackParams) {
         - **Logistics and Payment Understanding**: Knowledge of export regulations, shipping options, and international payment methods.
         `,
       system:
-        "You are a pitching analysis AI. Your task is to evaluate the seller based on structured categories. Be thorough and detailed in your analysis. Don't be lenient with the seller. If there are mistakes or areas for improvement, point them out.",
+        "You are a pitching analysis AI. Your task is to evaluate the seller not assistant based on structured categories. Be thorough and detailed in your analysis. Don't be lenient with the seller. If there are mistakes or areas for improvement, point them out.",
     });
 
     const feedbackData = {
@@ -287,29 +302,6 @@ export async function createFeedback(params: CreateFeedbackParams) {
       params: { pitchingId, userId, feedbackId }
     });
     throw new Error(`Failed to create feedback: ${error instanceof Error ? error.message : 'Unknown error'}`);
-  }
-}
-
-export async function getPracticeById(id: number) {
-  try {
-    const template = await db.query.practiceTemplates.findFirst({
-      where: eq(practiceTemplates.id, id),
-    });
-
-    if (!template) {
-      return null;
-    }
-
-    // Parse the questions string to array if it's stored as JSON string
-    return {
-      ...template,
-      questions: typeof template.questions === 'string' 
-        ? JSON.parse(template.questions) 
-        : template.questions
-    };
-  } catch (error) {
-    console.error("Error fetching practice template:", error);
-    throw new Error("Failed to fetch practice template");
   }
 }
 

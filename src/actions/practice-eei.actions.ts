@@ -7,6 +7,29 @@ import { getCurrentUserFromToken } from "@/actions/auth.actions";
 import { db } from "@/db/neon";
 import { pitchingSessions, practiceTemplates } from "@/db/schema";
 
+export async function getPracticeById(id: number) {
+  try {
+    const template = await db.query.practiceTemplates.findFirst({
+      where: eq(practiceTemplates.id, id),
+    });
+
+    if (!template) {
+      return null;
+    }
+
+    // Parse the questions string to array if it's stored as JSON string
+    return {
+      ...template,
+      questions: typeof template.questions === 'string' 
+        ? JSON.parse(template.questions) 
+        : template.questions
+    };
+  } catch (error) {
+    console.error("Error fetching practice template:", error);
+    throw new Error("Failed to fetch practice template");
+  }
+}
+
 export async function startPracticeSessionEEI(templateId: number, token: string) {
   try {
     const user = await getCurrentUserFromToken(token);

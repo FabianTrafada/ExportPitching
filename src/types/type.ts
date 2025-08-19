@@ -82,6 +82,8 @@ export interface AgentProps {
   pitchingId?: number;
   feedbackId?: string;
   questions?: string[];
+  language: string;
+  duration: number;
 }
 
 export interface CreateFeedbackParams {
@@ -105,27 +107,23 @@ export const exportPitchFeedbackSchema = z.object({
   finalAssessment: z.string(),
 });
 
-export const interviewer: CreateAssistantDTO = {
+export const interviewer: CreateAssistantDTO = { 
   name: "Pitcher",
   firstMessage:
     "Hello! Thank you for taking the time to speak with me today. I'm excited to learn more about the product.",
   transcriber: {
-    provider: "deepgram",
-    model: "nova-2",
-    language: "en",
+    provider: "google",
+    model: "gemini-2.0-flash",
+    language: "Multilingual",
   },
   voice: {
-    provider: "11labs",
-    voiceId: "sarah",
-    stability: 0.4,
-    similarityBoost: 0.8,
-    speed: 0.9,
-    style: 0.5,
-    useSpeakerBoost: true,
+    provider: "azure",
+    voiceId: "multilingual-auto",
+    speed: 1.0,
   },
   model: {
     provider: "openai",
-    model: "gpt-4",
+    model: "gpt-4o",
     messages: [
       {
         role: "system",
