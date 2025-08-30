@@ -1,4 +1,4 @@
-import { pgTable, serial, varchar, integer, timestamp, text, boolean, decimal } from 'drizzle-orm/pg-core';
+import { pgTable, serial, varchar, integer, timestamp, text, boolean, decimal, json } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
 export const users = pgTable('users', {
@@ -28,6 +28,12 @@ export const practiceTemplates = pgTable("practice_templates", {
     title: text("title").notNull(),
     description: text("description").notNull(),
     questions: text("questions").notNull(),
+    scoringCategories: json("scoring_categories").$type<{
+        id: string;
+        name: string;
+        description: string;
+        isDefault: boolean;
+    }[]>().default([]),
     difficulty: text("difficulty").notNull(), // beginner, intermediate, advanced
     duration: integer("duration").notNull(), // in minutes
     industry: text("industry").notNull(),

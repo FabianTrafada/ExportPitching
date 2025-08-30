@@ -19,7 +19,7 @@ export default function Navbar() {
   };
   return (
     <motion.nav
-      className="sticky top-0 z-50 bg-white/50 backdrop-blur-md shadow-sm"
+      className="sticky top-0 z-50 bg-white/50 backdrop-blur-md shadow-sm border-b border-subtle"
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.5 }}
@@ -74,7 +74,7 @@ export default function Navbar() {
               >
                 <Link
                   href={item.href}
-                  className="text-gray-800 hover:text-yellow-500 transition-colors"
+                  className="text-gray-800 hover:text-yellow-500 transition-colors hover:underline underline-offset-4"
                 >
                   {item.name}
                 </Link>
@@ -99,7 +99,7 @@ export default function Navbar() {
               <SignedOut>
                 <Button
                   onClick={signInClick}
-                  className="bg-yellow-400 text-white hover:bg-yellow-500 font-medium"
+                  className="bg-yellow-400 text-white hover:bg-yellow-500 font-medium glow-yellow-soft"
                 >
                   Log In
                 </Button>

@@ -76,6 +76,12 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  /* Motion tokens */
+  --shadow-sm: 0 10px 24px -16px rgba(0, 0, 0, 0.12), 0 6px 18px -16px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 16px 40px -20px rgba(0, 0, 0, 0.16), 0 10px 24px -18px rgba(0, 0, 0, 0.10);
+  --shadow-lg: 0 24px 60px -24px rgba(0, 0, 0, 0.2), 0 14px 42px -24px rgba(0, 0, 0, 0.12);
+  --ease-out: cubic-bezier(.22,.61,.36,1);
 }
 
 @theme {
@@ -110,6 +116,71 @@ body[data-sidebar="expanded"] .dashboard-content {
 
 @utility animate-fadeIn {
   animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Soft, tasteful motion primitives */
+@keyframes floatY {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes auroraShift {
+  0% { transform: translate3d(-10%, -10%, 0) scale(1); opacity: 0.6; }
+  50% { transform: translate3d(10%, 10%, 0) scale(1.05); opacity: 0.75; }
+  100% { transform: translate3d(-10%, -10%, 0) scale(1); opacity: 0.6; }
+}
+
+@keyframes shimmerSoft {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@utility animate-float {
+  animation: floatY 12s var(--ease-out) infinite;
+}
+
+@utility glow-yellow-soft {
+  box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.0), 0 12px 40px -16px rgba(250, 204, 21, 0.35);
+}
+
+@utility soft-shadow {
+  box-shadow: var(--shadow-sm);
+}
+
+@utility soft-shadow-md {
+  box-shadow: var(--shadow-md);
+}
+
+@utility soft-shadow-lg {
+  box-shadow: var(--shadow-lg);
+}
+
+/* Subtle glass and depth helpers */
+@utility glass {
+  background: color-mix(in oklab, var(--background) 60%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+@utility border-subtle {
+  border: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+}
+
+/* Gentle interactive elevation */
+@utility interactive {
+  transition: transform .3s var(--ease-out), box-shadow .3s var(--ease-out), background-color .3s var(--ease-out), border-color .3s var(--ease-out);
+  will-change: transform, box-shadow;
+}
+
+@utility tilt-hover {
+  transform-style: preserve-3d;
+}
+
+/* Shimmer underline accent (use on links) */
+@utility underline-shimmer {
+  background-image: linear-gradient(90deg, transparent, rgba(250, 204, 21, 0.6), transparent);
+  background-size: 200% 2px;
+  background-repeat: no-repeat;
+  background-position: -200% 100%;
 }
 
 /* Remove focus outlines for mouse users but keep them for keyboard navigation */

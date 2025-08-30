@@ -2,6 +2,7 @@ import { CreateAssistantDTO } from "@vapi-ai/web/dist/api"
 import { ReactNode } from "react"
 import { z } from "zod"
 import * as React from "react"
+import { ScoringCategory } from "@/lib/validations/settings";
 
 export interface User {
   id: number;
@@ -18,22 +19,22 @@ export interface AuthContextType {
 }
 
 export interface AnimatedSectionProps {
-    children: ReactNode
-    className?: string
-    delay?: number
-    direction?: "up" | "down" | "left" | "right" | "none"
-    duration?: number
-    once?: boolean
-} 
+  children: ReactNode
+  className?: string
+  delay?: number
+  direction?: "up" | "down" | "left" | "right" | "none"
+  duration?: number
+  once?: boolean
+}
 
 export interface StaggeredListProps {
-    children: ReactNode[]
-    className?: string
-    delay?: number
-    staggerDelay?: number
-    direction?: "up" | "down" | "left" | "right" | "none"
-    duration?: number
-    once?: boolean
+  children: ReactNode[]
+  className?: string
+  delay?: number
+  staggerDelay?: number
+  direction?: "up" | "down" | "left" | "right" | "none"
+  duration?: number
+  once?: boolean
 }
 
 export interface AuthLayoutProps {
@@ -95,19 +96,16 @@ export interface CreateFeedbackParams {
 
 export const exportPitchFeedbackSchema = z.object({
   totalScore: z.number(),
-  categoryScores: z.array(
-    z.object({
-      name: z.string(),
-      score: z.number(),
-      comment: z.string(),
-    })
-  ).min(1),
+  categoryScores: z.record(
+    z.string(),
+    z.number().min(0).max(100)
+  ),
   strengths: z.array(z.string()),
   areasForImprovement: z.array(z.string()),
   finalAssessment: z.string(),
 });
 
-export const interviewer: CreateAssistantDTO = { 
+export const interviewer: CreateAssistantDTO = {
   name: "Pitcher",
   firstMessage:
     "Hello! Thank you for taking the time to speak with me today. I'm excited to learn more about the product.",
@@ -297,7 +295,7 @@ export interface BuyPointsRequest {
   item_details: {
     name: string;
     category: string;
-    point_price: number; 
+    point_price: number;
     quantity: number;
   }[];
 }
@@ -309,4 +307,9 @@ export interface ThirdPartyApiResponse {
     snap_url: string;
     token: string;
   };
+}
+
+export interface ScoringCategoriesFormProps {
+  value: ScoringCategory[];
+  onChange: (value: ScoringCategory[]) => void;
 }

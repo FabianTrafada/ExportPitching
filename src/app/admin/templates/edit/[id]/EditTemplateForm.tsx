@@ -17,6 +17,8 @@ import {
 import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
 import { updateTemplate } from "@/actions/admin.actions";
 import ImageUploader from "@/components/ImageUploader";
+import ScoringCategoriesForm from "@/components/admin/Scoring";
+import { ScoringCategory } from "@/lib/validations/settings";
 
 interface TemplateType {
   id: number;
@@ -32,12 +34,13 @@ interface TemplateType {
   imageUrl: string | null;
   isActive: boolean;
   usageCount: number;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  scoringCategories?: any;
   createdAt?: Date | null;
   updatedAt?: Date | null;
 }
 
 export default function EditTemplateForm({ initialTemplate }: { initialTemplate: TemplateType | null }) {
-  
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -56,8 +59,22 @@ export default function EditTemplateForm({ initialTemplate }: { initialTemplate:
         : questions;
   };
 
+  const formatScoringCategories = (data: TemplateType | null): ScoringCategory[] => {
+    if (!data || !data.scoringCategories) return [];
+
+    if (typeof data.scoringCategories === 'string') {
+      try {
+        return JSON.parse(data.scoringCategories);
+      } catch {
+        return [];
+      }
+    }
+
+    return Array.isArray(data.scoringCategories) ? data.scoringCategories : [];
+  }
+
   // Template form state
-  const [template, setTemplate] = useState<TemplateType>({
+  const [template, setTemplate] = useState<TemplateType & { scoringCategories: ScoringCategory[] }>({
     id: initialTemplate?.id || 0,
     title: initialTemplate?.title || "",
     description: initialTemplate?.description || "",
@@ -71,11 +88,13 @@ export default function EditTemplateForm({ initialTemplate }: { initialTemplate:
     imageUrl: initialTemplate?.imageUrl || "",
     isActive: initialTemplate?.isActive ?? true,
     usageCount: initialTemplate?.usageCount || 0,
+    scoringCategories: formatScoringCategories(initialTemplate),
   });
 
   // All hooks must be called before any early returns
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
+    console.log(name, value);
     setTemplate(prev => ({
       ...prev,
       [name]: value,
@@ -100,6 +119,13 @@ export default function EditTemplateForm({ initialTemplate }: { initialTemplate:
     setTemplate(prev => ({
       ...prev,
       imageUrl: url,
+    }));
+  }, []);
+
+  const handleScoringCategoriesChange = useCallback((categories: ScoringCategory[]) => {
+    setTemplate(prev => ({
+      ...prev,
+      scoringCategories: categories,
     }));
   }, []);
 
@@ -178,6 +204,8 @@ export default function EditTemplateForm({ initialTemplate }: { initialTemplate:
         ...template,
         questions: JSON.stringify(formattedQuestions),
         duration: typeof template.duration === 'string' ? parseInt(String(template.duration)) : template.duration,
+        language: template.language,
+        scoringCategories: JSON.stringify(template.scoringCategories),
       });
 
       if (response.success) {
@@ -366,7 +394,6 @@ JSON format:
                     value={template.language}
                     onChange={handleChange}
                     placeholder="e.g. English, Spanish, French"
-                    required
                   />
                 </div>
 
@@ -383,6 +410,13 @@ JSON format:
                   )}
                 </div>
               </div>
+            </div>
+
+            <div className="border-t pt-6">
+              <ScoringCategoriesForm 
+                  value={template.scoringCategories}
+                  onChange={handleScoringCategoriesChange}
+              />
             </div>
 
             <div className="pt-4 flex justify-end space-x-3">

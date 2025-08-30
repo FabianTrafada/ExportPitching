@@ -4,16 +4,51 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 
 export default function Hero() {
+  const blob1Ref = useRef<HTMLDivElement>(null);
+  const blob2Ref = useRef<HTMLDivElement>(null);
+
+  // Slow, random drift for background blobs
+  useEffect(() => {
+    const ease = "cubic-bezier(.22,.61,.36,1)";
+
+    function rand(min: number, max: number) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function drift(el: HTMLElement | null, radius = 60) {
+      if (!el) return 0;
+      const x = rand(-radius, radius);
+      const y = rand(-radius, radius);
+      const duration = rand(14000, 22000); // 14s - 22s
+      el.style.transition = `transform ${duration}ms ${ease}`;
+      el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      return window.setTimeout(() => {
+        drift(el, radius);
+      }, duration);
+    }
+
+    const t1 = drift(blob1Ref.current, 70);
+    const t2 = drift(blob2Ref.current, 90);
+
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, []);
   return (
     <section
       className="relative overflow-hidden"
       aria-labelledby="hero-heading"
     >
-      {/* Background with overlay */}
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/70"></div>
+      {/* Background with overlay and subtle aurora/blur accents */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/70" />
+        {/* Soft aurora blobs for depth */}
+        <div ref={blob1Ref} className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-yellow-400/20 blur-3xl will-change-transform" />
+        <div ref={blob2Ref} className="absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-yellow-400/10 blur-3xl will-change-transform" />
       </div>
 
       <div className="container mx-auto px-4 py-20 md:py-32 relative z-10">
@@ -78,12 +113,14 @@ export default function Hero() {
             transition={{ duration: 0.8, delay: 0.3 }}
           >
             <div className="relative h-[400px] md:h-[500px] w-full">
+              {/* Parallax decorative ring (no card-like styling) */}
+              <div className="absolute inset-0 bg-[radial-gradient(closest-side,rgba(234,179,8,0.15),transparent_80%)]" />
               <Image
                 src="/hero-illustration.png"
                 alt="Illustration of ExportPitch AI platform showing an Indonesian exporter using AI-powered system to enhance international presentation skills"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-contain"
+                className="object-contain will-change-transform animate-float"
                 priority
                 loading="eager"
                 quality={90}

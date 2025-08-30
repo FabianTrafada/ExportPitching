@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
 import { RecommendedTemplatesProps } from "@/types/type";
+import { useCallback, useMemo } from "react";
 
 export default function RecommendedTemplates({
   templates,
@@ -14,7 +15,7 @@ export default function RecommendedTemplates({
 }: RecommendedTemplatesProps) {
   const router = useRouter();
   
-  const getDifficultyColor = (difficulty: string) => {
+  const getDifficultyColor = useCallback((difficulty: string) => {
     switch (difficulty.toLowerCase()) {
       case "advanced":
         return "bg-red-100 text-red-800";
@@ -27,7 +28,11 @@ export default function RecommendedTemplates({
       default:
         return "bg-gray-100 text-gray-800";
     }
-  };
+  }, []);
+
+  const sortedTemplates = useMemo(() => {
+    return templates.sort((a, b) => b.usageCount - a.usageCount);
+  }, [templates]);
 
   const handlePracticeClick = async (id: number) => {
     try {
@@ -61,7 +66,7 @@ export default function RecommendedTemplates({
     <div className="bg-white p-4 rounded-lg border border-gray-200">
       <h3 className="font-medium mb-3">Recommended Templates</h3>
       <div className="space-y-3">
-        {templates.map((template) => (
+        {sortedTemplates.map((template) => (
           <div
             key={template.id}
             className="flex items-center gap-3 p-3 rounded-lg border border-gray-100 hover:bg-gray-50 transition-colors"
@@ -121,4 +126,4 @@ export default function RecommendedTemplates({
       </div>
     </div>
   );
-} 
+}

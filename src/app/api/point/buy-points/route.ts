@@ -99,8 +99,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log(body);
-
     // Validate item_details structure
     for (const item of body.item_details) {
       if (

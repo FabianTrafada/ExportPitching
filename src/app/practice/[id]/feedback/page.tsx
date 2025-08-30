@@ -40,9 +40,34 @@ export default async function FeedbackPage({ params }:  RouteParams) {
     );
   }
 
-  const categoryScores = JSON.parse(feedback.categoryScores);
-  const strengths = JSON.parse(feedback.strengths);
-  const areasForImprovement = JSON.parse(feedback.areasForImprovement);
+  // Safely parse JSON fields and normalize categoryScores to array
+  let rawCategoryScores: unknown = {};
+  let strengths: string[] = [];
+  let areasForImprovement: string[] = [];
+
+  try {
+    rawCategoryScores = JSON.parse((feedback as any).categoryScores ?? "{}");
+  } catch {}
+  try {
+    strengths = JSON.parse((feedback as any).strengths ?? "[]");
+  } catch {}
+  try {
+    areasForImprovement = JSON.parse((feedback as any).areasForImprovement ?? "[]");
+  } catch {}
+
+  const categoryScores: { name: string; score: number }[] = Array.isArray(rawCategoryScores)
+    ? (rawCategoryScores as { name: string; score: number }[])
+    : Object.entries((rawCategoryScores as Record<string, number | string>) ?? {})
+        .map(([name, score]) => ({
+          name,
+          score: typeof score === "number" ? score : Number(score),
+        }))
+        .filter((c) => Number.isFinite(c.score));
+
+  const totalScore =
+    typeof (feedback as any).totalScore === "string"
+      ? Number((feedback as any).totalScore)
+      : (feedback as any).totalScore ?? 0;
 
   return (
     <div className="container mx-auto px-4 py-12 transition-all duration-300">
@@ -59,18 +84,18 @@ export default async function FeedbackPage({ params }:  RouteParams) {
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-bold">Overall Score</h2>
               <div className="text-2xl font-bold bg-yellow-100 text-yellow-800 px-4 py-2 rounded-lg">
-                {feedback.totalScore}
+                {Number.isFinite(totalScore) ? Math.round(totalScore) : 0}
               </div>
             </div>
             
             <div className="mt-4">
               <h3 className="font-medium text-gray-700 mb-3">Category Scores</h3>
               <div className="space-y-3">
-                {categoryScores.map((cat: any, i: number) => (
+                {categoryScores.map((cat, i) => (
                   <div key={i} className="bg-gray-50 rounded-lg p-3">
                     <div className="flex justify-between items-center">
                       <span className="font-medium">{cat.name}</span>
-                      <span className="font-semibold bg-gray-200 px-3 py-1 rounded-md">{cat.score}</span>
+                      <span className="font-semibold bg-gray-200 px-3 py-1 rounded-md">{Math.round(cat.score)}</span>
                     </div>
                   </div>
                 ))}

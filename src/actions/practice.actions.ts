@@ -3,7 +3,7 @@
 import { getCurrentUser } from "@/actions/general.actions";
 import { db } from "@/db/neon";
 import { pitchingSessions, practiceTemplates, users } from "@/db/schema";
-import { eq, and, inArray, desc, sql } from "drizzle-orm";
+import { eq, and, desc, sql, count } from "drizzle-orm";
 
 export async function startPracticeSession(id: number, token: string) {
   try {
@@ -14,7 +14,7 @@ export async function startPracticeSession(id: number, token: string) {
     }
     
     // Check if user has enough credits
-    if (user.credit < 1) {
+    if (user.credit < 10) {
       return { success: false, message: "Not enough credits to start a practice session" };
     }
 
@@ -96,57 +96,25 @@ export async function getUserPracticeSessions(userId: number) {
 
 export async function getRecommendedTemplates(userId: number) {
   try {
-    // Get user sessions
-    const userSessions = await db
-      .select()
-      .from(pitchingSessions)
-      .where(eq(pitchingSessions.userId, userId))
-      .orderBy(desc(pitchingSessions.createdAt));
-
-    // If no sessions, return popular templates
-    if (userSessions.length === 0) {
-      return db
-        .select()
-        .from(practiceTemplates)
-        .where(eq(practiceTemplates.isActive, true))
-        .orderBy(desc(practiceTemplates.usageCount))
-        .limit(3);
-    }
-
-    // Get all templates for user sessions
-    const templateIds = userSessions.map(session => session.templateId);
-    const templates = await db
-      .select()
+    const result = await db
+      .select({
+        template: practiceTemplates,
+        userSessionCount: count(pitchingSessions.id)
+      })
       .from(practiceTemplates)
-      .where(
-        inArray(practiceTemplates.id, templateIds)
-      );
-
-    // Get industries user has practiced with
-    const userIndustries = [...new Set(templates.map(t => t.industry))];
-    
-    // Get recommended templates based on user's industries
-    if (userIndustries.length > 0) {
-      return db
-        .select()
-        .from(practiceTemplates)
-        .where(
-          and(
-            eq(practiceTemplates.isActive, true),
-            inArray(practiceTemplates.industry, userIndustries)
-          )
+      .leftJoin(
+        pitchingSessions,
+        and(
+          eq(pitchingSessions.templateId, practiceTemplates.id),
+          eq(pitchingSessions.userId, userId)
         )
-        .orderBy(desc(practiceTemplates.usageCount))
-        .limit(3);
-    } else {
-      // Fallback to popular templates
-      return db
-        .select()
-        .from(practiceTemplates)
-        .where(eq(practiceTemplates.isActive, true))
-        .orderBy(desc(practiceTemplates.usageCount))
-        .limit(3);
-    }
+      )
+      .where(eq(practiceTemplates.isActive, true))
+      .groupBy(practiceTemplates.id)
+      .orderBy(desc(practiceTemplates.usageCount))
+      .limit(3);
+
+    return result.map(r => r.template)
   } catch (error) {
     console.error("Error fetching recommended templates:", error);
     throw new Error("Failed to fetch recommended templates");

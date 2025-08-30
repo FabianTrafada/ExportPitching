@@ -40,3 +40,39 @@ export const emailUpdateSchema = z.object({
 });
 
 export type EmailUpdateFormValues = z.infer<typeof emailUpdateSchema>; 
+
+export const scoringCategorySchema = z.object({
+  id: z.string().min(1, "ID is required"),
+  name: z.string().min(1, "Category name is required").max(100, "Category name must be less than 100 characters"),
+  description: z.string().max(500, "Description must be less than 500 characters").optional(),
+  isDefault: z.boolean(),
+}).refine((data) => {
+  if (!data.isDefault && (!data.description || data.description.trim().length < 10)) {
+    return false;
+  }
+  return true;
+}, {
+  message: "Description is required for custom categories and must be at least 10 characters",
+  path: ["description"]
+})
+
+export const scoringCategoriesArraySchema = z.array(scoringCategorySchema).min(1, "At least one scoring category is required");
+
+export const newCustomCategorySchema = z.object({
+  name: z.string().min(1, "Category name is required").max(100, "Category name must be less than 100 characters"),
+  description: z.string().min(10, "Description must be at least 10 characters").max(500, "Description must be less than 500 characters"),
+});
+
+export const editDefaultCategoryDescriptionSchema = z.object({
+  description: z.string().max(500, "Description must be less than 500 characters").optional(),
+})
+
+export const editCategorySchema = z.object({
+  name: z.string().min(1, "Category name is required").max(100, "Category name is must be less than 100 characters"),
+  description: z.string().min(10, "Description must be at least 10 characters").max(500, "Description must be less than 500 characters"),
+});
+
+export type ScoringCategory = z.infer<typeof scoringCategorySchema>;
+export type NewCustomCategory = z.infer<typeof newCustomCategorySchema>;
+export type EditDefaultCategoryDescription = z.infer<typeof editDefaultCategoryDescriptionSchema>;
+export type EditCategory = z.infer<typeof editCategorySchema>;

@@ -121,7 +121,7 @@ export default function Agent({
           .map((question) => `- ${question}`)
           .join("\n");
           
-        await vapi.start('4ba947ce-64df-49d4-8510-787042f3f9da', {
+        await vapi.start('a3d354a2-9816-4f37-b97c-cd6de6bfea0e', {
           firstMessage: await getTranslatedFirstMessage(language),
           variableValues: {
             questions: formattedQuestions,
@@ -152,6 +152,7 @@ export default function Agent({
       },
       onCallEnd: () => {
         setCallStatus(CallStatus.FINISHED);
+        vapi.stop();
       },
       onMessage: (message: Message) => {
         if (message.type === "transcript" && message.transcriptType === "final") {

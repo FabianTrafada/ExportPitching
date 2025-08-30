@@ -157,6 +157,17 @@ export async function createTemplate(token: string, templateData: any) {
   try {
     await verifyAdmin(token);
 
+    let parsedScoringCategories = [];
+    if (templateData.scoringCategories) {
+      try {
+        parsedScoringCategories = typeof templateData.scoringCategories === 'string'
+          ? JSON.parse(templateData.scoringCategories)
+          : templateData.scoringCategories;
+      } catch {
+        parsedScoringCategories = [];
+      }
+    }
+
     const result = await db.insert(practiceTemplates).values({
       title: templateData.title,
       description: templateData.description,
@@ -166,7 +177,9 @@ export async function createTemplate(token: string, templateData: any) {
       industry: templateData.industry,
       targetMarket: templateData.targetMarket,
       targetMarketCode: templateData.targetMarketCode,
+      language: templateData.language,
       imageUrl: templateData.imageUrl || null,
+      scoringCategories: parsedScoringCategories,
       isActive: true,
       usageCount: 0,
       createdAt: new Date(),
@@ -199,6 +212,17 @@ export async function updateTemplate(token: string, templateData: any) {
       throw new Error('Template ID is required');
     }
 
+    let parsedScoringCategories = [];
+    if (templateData.scoringCategories) {
+      try {
+        parsedScoringCategories = typeof templateData.scoringCategories === 'string'
+          ? JSON.parse(templateData.scoringCategories)
+          : templateData.scoringCategories;
+      } catch {
+        parsedScoringCategories = [];
+      }
+    }
+
     const result = await db.update(practiceTemplates)
       .set({
         title: templateData.title,
@@ -209,7 +233,9 @@ export async function updateTemplate(token: string, templateData: any) {
         industry: templateData.industry,
         targetMarket: templateData.targetMarket,
         targetMarketCode: templateData.targetMarketCode,
+        language: templateData.language,
         imageUrl: templateData.imageUrl || null,
+        scoringCategories: parsedScoringCategories,
         isActive: templateData.isActive,
         updatedAt: new Date(),
       })

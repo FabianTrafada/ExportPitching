@@ -16,12 +16,15 @@ import {
 import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
 import { createTemplate } from "@/actions/admin.actions";
 import ImageUploader from "@/components/ImageUploader";
-  export default function CreateTemplatePage() {
+import ScoringCategoriesForm from "@/components/admin/Scoring";
+import { ScoringCategory } from "@/lib/validations/settings";
+
+export default function CreateTemplatePage() {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const token = localStorage.getItem('jwt') || '';
+  const token = localStorage.getItem("jwt") || "";
 
   // Template form state
   const [template, setTemplate] = useState({
@@ -35,27 +38,38 @@ import ImageUploader from "@/components/ImageUploader";
     targetMarketCode: "",
     language: "",
     imageUrl: "",
+    scoringCategories: [] as ScoringCategory[]
   });
 
-  const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setTemplate(prev => ({
-      ...prev,
-      [name]: value,
-    }));
-  }, []);
+  const handleChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const { name, value } = e.target;
+      setTemplate((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
+    },
+    []
+  );
 
   const handleSelectChange = useCallback((name: string, value: string) => {
-    setTemplate(prev => ({
+    setTemplate((prev) => ({
       ...prev,
       [name]: value,
     }));
   }, []);
 
   const handleImageChange = useCallback((url: string) => {
-    setTemplate(prev => ({
+    setTemplate((prev) => ({
       ...prev,
       imageUrl: url,
+    }));
+  }, []);
+
+  const handleScoringCategoriesChange = useCallback((categories: ScoringCategory[]) => {
+    setTemplate((prev) => ({
+      ...prev,
+      scoringCategories: categories,
     }));
   }, []);
 
@@ -67,43 +81,49 @@ import ImageUploader from "@/components/ImageUploader";
     try {
       // Smart question parsing - supports both formats
       let formattedQuestions: string[] = [];
-      
+
       const questionsText = template.questions.trim();
-      
+
       // Check if it looks like comma-separated quoted format
-      if (questionsText.includes('",') && (questionsText.startsWith('"') || questionsText.startsWith('['))) {
+      if (
+        questionsText.includes('",') &&
+        (questionsText.startsWith('"') || questionsText.startsWith("["))
+      ) {
         try {
           // Try to parse as JSON array first
-          if (questionsText.startsWith('[')) {
+          if (questionsText.startsWith("[")) {
             formattedQuestions = JSON.parse(questionsText);
           } else {
             // Handle comma-separated quoted strings
             const cleanedText = questionsText
-              .replace(/^["'\s]+|["'\s]+$/g, '') // Remove leading/trailing quotes and spaces
+              .replace(/^["'\s]+|["'\s]+$/g, "") // Remove leading/trailing quotes and spaces
               .replace(/",\s*"/g, '"|"') // Replace "," with "|"
               .replace(/'\s*,\s*'/g, "|") // Handle single quotes too
               .replace(/,\s*"/g, '|"') // Handle cases without leading quote
               .replace(/"\s*,/g, '"|'); // Handle cases without trailing quote
-            
+
             formattedQuestions = cleanedText
-              .split('|')
-              .map(q => q.replace(/^["'\s]+|["'\s]+$/g, '').trim())
-              .filter(q => q.length > 0);
+              .split("|")
+              .map((q) => q.replace(/^["'\s]+|["'\s]+$/g, "").trim())
+              .filter((q) => q.length > 0);
           }
         } catch (parseError) {
-          console.warn('Failed to parse as comma-separated format, falling back to line-separated:', parseError);
+          console.warn(
+            "Failed to parse as comma-separated format, falling back to line-separated:",
+            parseError
+          );
           // Fallback to line-separated parsing
           formattedQuestions = questionsText
             .split("\n")
-            .filter(q => q.trim() !== "")
-            .map(q => q.trim());
+            .filter((q) => q.trim() !== "")
+            .map((q) => q.trim());
         }
       } else {
         // Standard line-separated format
         formattedQuestions = questionsText
           .split("\n")
-          .filter(q => q.trim() !== "")
-          .map(q => q.trim());
+          .filter((q) => q.trim() !== "")
+          .map((q) => q.trim());
       }
 
       // Validate we have questions
@@ -116,6 +136,7 @@ import ImageUploader from "@/components/ImageUploader";
         ...template,
         questions: JSON.stringify(formattedQuestions),
         duration: parseInt(template.duration),
+        scoringCategories: JSON.stringify(template.scoringCategories),
       });
 
       if (response.success) {
@@ -156,7 +177,9 @@ import ImageUploader from "@/components/ImageUploader";
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="title" className="mb-2">Template Title*</Label>
+                  <Label htmlFor="title" className="mb-2">
+                    Template Title*
+                  </Label>
                   <Input
                     id="title"
                     name="title"
@@ -168,7 +191,9 @@ import ImageUploader from "@/components/ImageUploader";
                 </div>
 
                 <div>
-                  <Label htmlFor="description" className="mb-2">Description*</Label>
+                  <Label htmlFor="description" className="mb-2">
+                    Description*
+                  </Label>
                   <Textarea
                     id="description"
                     name="description"
@@ -181,12 +206,16 @@ import ImageUploader from "@/components/ImageUploader";
                 </div>
 
                 <div>
-                  <Label htmlFor="questions" className="mb-2">Questions*</Label>
+                  <Label htmlFor="questions" className="mb-2">
+                    Questions*
+                  </Label>
                   <p className="text-xs text-gray-500 mb-2">
                     Supports multiple formats:
                     <br />• One question per line
-                    <br />• Comma-separated quoted strings: &quot;Question 1&quot;, &quot;Question 2&quot;
-                    <br />• JSON array: [&quot;Question 1&quot;, &quot;Question 2&quot;]
+                    <br />• Comma-separated quoted strings: &quot;Question
+                    1&quot;, &quot;Question 2&quot;
+                    <br />• JSON array: [&quot;Question 1&quot;, &quot;Question
+                    2&quot;]
                   </p>
                   <Textarea
                     id="questions"
@@ -212,11 +241,15 @@ JSON format:
 
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="difficulty" className="mb-2">Difficulty Level*</Label>
+                  <Label htmlFor="difficulty" className="mb-2">
+                    Difficulty Level*
+                  </Label>
                   <Select
                     name="difficulty"
                     value={template.difficulty}
-                    onValueChange={(value) => handleSelectChange("difficulty", value)}
+                    onValueChange={(value) =>
+                      handleSelectChange("difficulty", value)
+                    }
                     required
                   >
                     <SelectTrigger>
@@ -231,7 +264,9 @@ JSON format:
                 </div>
 
                 <div>
-                  <Label htmlFor="duration" className="mb-2">Duration (minutes)*</Label>
+                  <Label htmlFor="duration" className="mb-2">
+                    Duration (minutes)*
+                  </Label>
                   <Input
                     id="duration"
                     name="duration"
@@ -244,7 +279,9 @@ JSON format:
                 </div>
 
                 <div>
-                  <Label htmlFor="industry" className="mb-2">Industry*</Label>
+                  <Label htmlFor="industry" className="mb-2">
+                    Industry*
+                  </Label>
                   <Input
                     id="industry"
                     name="industry"
@@ -256,7 +293,9 @@ JSON format:
                 </div>
 
                 <div>
-                  <Label htmlFor="targetMarket" className="mb-2">Target Market*</Label>
+                  <Label htmlFor="targetMarket" className="mb-2">
+                    Target Market*
+                  </Label>
                   <Input
                     id="targetMarket"
                     name="targetMarket"
@@ -268,8 +307,12 @@ JSON format:
                 </div>
 
                 <div>
-                  <Label htmlFor="targetMarketCode" className="mb-2">Target Market Code*</Label>
-                  <p className="text-sm text-gray-500 mb-1">in ISO-3166 format</p>
+                  <Label htmlFor="targetMarketCode" className="mb-2">
+                    Target Market Code*
+                  </Label>
+                  <p className="text-sm text-gray-500 mb-1">
+                    in ISO-3166 format
+                  </p>
                   <Input
                     id="targetMarketCode"
                     name="targetMarketCode"
@@ -281,8 +324,10 @@ JSON format:
                 </div>
 
                 <div>
-                  <Label htmlFor="language" className="mb-2">Language</Label>
-                  <Input 
+                  <Label htmlFor="language" className="mb-2">
+                    Language
+                  </Label>
+                  <Input
                     id="language"
                     name="language"
                     value={template.language}
@@ -293,8 +338,10 @@ JSON format:
                 </div>
 
                 <div>
-                  <Label htmlFor="imageUrl" className="mb-2">Image URL</Label>
-                  <ImageUploader 
+                  <Label htmlFor="imageUrl" className="mb-2">
+                    Image URL
+                  </Label>
+                  <ImageUploader
                     value={template.imageUrl}
                     onChange={handleImageChange}
                   />
@@ -305,6 +352,13 @@ JSON format:
                   )}
                 </div>
               </div>
+            </div>
+
+            <div className="border-t pt-6">
+              <ScoringCategoriesForm 
+                value={template.scoringCategories}
+                onChange={handleScoringCategoriesChange}
+              />
             </div>
 
             <div className="pt-4 flex justify-end space-x-3">
@@ -336,4 +390,4 @@ JSON format:
       </div>
     </>
   );
-} 
+}
