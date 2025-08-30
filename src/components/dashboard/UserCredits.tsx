@@ -72,7 +72,7 @@ export default function UserCredits() {
           </div>
         </div>
         <Link
-          href="/pricing"
+          href="/point/topup"
           className="bg-yellow-500 hover:bg-yellow-600 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
         >
           Get More

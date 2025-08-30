@@ -59,7 +59,7 @@ export default async function PracticePage() {
             </div>
             
             {user.credit < 3 && (
-              <Link href="/pricing">
+              <Link href="/point/topup">
                 <Button variant="outline" size="sm" className="border-yellow-300 text-yellow-700 hover:bg-yellow-100">
                   Get More Credits
                 </Button>
