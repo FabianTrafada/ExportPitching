@@ -116,20 +116,20 @@ export default function Agent({
       setCallStatus(CallStatus.CONNECTING);
       resetTimer();
 
-      if (questions) {
-        const formattedQuestions = questions
-          .map((question) => `- ${question}`)
-          .join("\n");
-          
-        await vapi.start('a3d354a2-9816-4f37-b97c-cd6de6bfea0e', {
-          firstMessage: await getTranslatedFirstMessage(language),
-          variableValues: {
-            questions: formattedQuestions,
-            language: language
-          },
-          maxDurationSeconds: sessionDuration
-        });
-      }
+      const formattedQuestions = Array.isArray(questions) && questions.length > 0
+        ? questions.map((question) => `- ${question}`).join("\n")
+        : "";
+
+      const firstMessage = await getTranslatedFirstMessage(language);
+
+      await vapi.start('a3d354a2-9816-4f37-b97c-cd6de6bfea0e', {
+        firstMessage,
+        variableValues: {
+          questions: formattedQuestions,
+          language: language || "English",
+        },
+        maxDurationSeconds: sessionDuration,
+      });
     } catch (error) {
       console.error("Error starting call:", error);
       setCallStatus(CallStatus.INACTIVE);

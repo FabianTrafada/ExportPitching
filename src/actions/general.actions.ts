@@ -196,19 +196,31 @@ export async function getUniqueIndustries() {
 }
 
 export async function getTranslatedFirstMessage(language: string) {
-  const firstMessage =
+  const fallbackMessage =
     "Hello! Thank you for taking the time to speak with me today. I'm excited to learn more about the product.";
 
-  const response = await generateText({
-    model: google("gemini-2.0-flash"),
-    prompt: `
-      You are a translator. You are given a message in English and you need to translate it to ${language}. Make it short, concise, and professional.
-      Only return the translated message, no other text.
-      Message: ${firstMessage}
-      `,
-  });
+  const targetLanguage = (language || "English").trim();
 
-  return response.text;
+  // If language is English or empty, skip translation and return the fallback
+  if (!targetLanguage || targetLanguage.toLowerCase() === "english") {
+    return fallbackMessage;
+  }
+
+  try {
+    const response = await generateText({
+      model: google("gemini-2.0-flash"),
+      prompt: `
+        You are a translator. You are given a message in English and you need to translate it to ${targetLanguage}. Make it short, concise, and professional.
+        Only return the translated message, no other text.
+        Message: ${fallbackMessage}
+        `,
+    });
+
+    return response.text || fallbackMessage;
+  } catch (error) {
+    console.error("Translation failed in getTranslatedFirstMessage:", error);
+    return fallbackMessage;
+  }
 }
 
 export async function createFeedback(params: CreateFeedbackParams) {
