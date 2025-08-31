@@ -3,7 +3,7 @@
 import axios from "axios";
 import { google } from "@ai-sdk/google";
 import { and, eq, ilike, count, sql } from "drizzle-orm";
-import { generateObject, generateText } from "ai";
+import { generateText } from "ai";
 import jwt from "jsonwebtoken";
 
 import { CreateFeedbackParams, exportPitchFeedbackSchema } from "@/types/type";
